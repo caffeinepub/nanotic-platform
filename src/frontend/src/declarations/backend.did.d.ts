@@ -18,6 +18,7 @@ export interface AIRecommendation {
 export interface Company { 'name' : string, 'category' : string }
 export interface FranchiseApplication {
   'id' : bigint,
+  'status' : string,
   'city' : string,
   'name' : string,
 }
@@ -35,44 +36,102 @@ export interface Product {
   'companyName' : string,
   'price' : bigint,
 }
+export interface SparePart {
+  'id' : bigint,
+  'name' : string,
+  'stock' : bigint,
+  'category' : string,
+  'brand' : string,
+  'price' : bigint,
+}
 export interface Stats {
   'totalOrders' : bigint,
   'totalUsers' : bigint,
   'totalRevenue' : bigint,
+}
+export interface Technician {
+  'id' : bigint,
+  'name' : string,
+  'available' : boolean,
+  'experience' : bigint,
+  'specialty' : string,
+  'location' : string,
 }
 export interface TrackingInfo { 'vehicle' : string, 'location' : string }
 export interface UserProfile { 'name' : string }
 export type UserRole = { 'admin' : null } |
   { 'user' : null } |
   { 'guest' : null };
+export interface UserSummary { 'principal' : Principal, 'name' : string }
 export interface Vehicle {
   'id' : bigint,
   'status' : string,
   'name' : string,
+  'imageUrl' : string,
   'price' : bigint,
 }
+export interface _CaffeineStorageCreateCertificateResult {
+  'method' : string,
+  'blob_hash' : string,
+}
+export interface _CaffeineStorageRefillInformation {
+  'proposed_top_up_amount' : [] | [bigint],
+}
+export interface _CaffeineStorageRefillResult {
+  'success' : [] | [boolean],
+  'topped_up_amount' : [] | [bigint],
+}
 export interface _SERVICE {
+  '_caffeineStorageBlobIsLive' : ActorMethod<[Uint8Array], boolean>,
+  '_caffeineStorageBlobsToDelete' : ActorMethod<[], Array<Uint8Array>>,
+  '_caffeineStorageConfirmBlobDeletion' : ActorMethod<
+    [Array<Uint8Array>],
+    undefined
+  >,
+  '_caffeineStorageCreateCertificate' : ActorMethod<
+    [string],
+    _CaffeineStorageCreateCertificateResult
+  >,
+  '_caffeineStorageRefillCashier' : ActorMethod<
+    [[] | [_CaffeineStorageRefillInformation]],
+    _CaffeineStorageRefillResult
+  >,
+  '_caffeineStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
   '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
   'addCompany' : ActorMethod<[string, string], undefined>,
   'addProduct' : ActorMethod<[string, bigint, string], undefined>,
-  'addVehicle' : ActorMethod<[string, bigint], undefined>,
+  'addSparePart' : ActorMethod<
+    [string, bigint, string, string, bigint],
+    undefined
+  >,
+  'addTechnician' : ActorMethod<[string, string, string, bigint], undefined>,
+  'addVehicle' : ActorMethod<[string, bigint, string], undefined>,
   'applyFranchise' : ActorMethod<[string, string], undefined>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
+  'bookTechnician' : ActorMethod<[bigint], undefined>,
   'bookVehicle' : ActorMethod<[bigint], undefined>,
   'getAIRecommendation' : ActorMethod<[], AIRecommendation>,
   'getAllCompanies' : ActorMethod<[], Array<Company>>,
   'getAllFranchises' : ActorMethod<[], Array<FranchiseApplication>>,
+  'getAllOrders' : ActorMethod<[], Array<Order>>,
   'getAllProducts' : ActorMethod<[], Array<Product>>,
+  'getAllSpareParts' : ActorMethod<[], Array<SparePart>>,
+  'getAllTechnicians' : ActorMethod<[], Array<Technician>>,
+  'getAllUsers' : ActorMethod<[], Array<UserSummary>>,
   'getAllVehicles' : ActorMethod<[], Array<Vehicle>>,
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getMyOrders' : ActorMethod<[], Array<Order>>,
+  'getSparePartsByCategory' : ActorMethod<[string], Array<SparePart>>,
   'getStats' : ActorMethod<[], Stats>,
+  'getTechniciansBySpecialty' : ActorMethod<[string], Array<Technician>>,
   'getTrackingInfo' : ActorMethod<[], TrackingInfo>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
   'placeOrder' : ActorMethod<[bigint, bigint], undefined>,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
+  'updateFranchiseStatus' : ActorMethod<[bigint, string], undefined>,
+  'updateOrderStatus' : ActorMethod<[bigint, string], undefined>,
   'verifyPayment' : ActorMethod<[string], PaymentStatus>,
 }
 export declare const idlService: IDL.ServiceClass;

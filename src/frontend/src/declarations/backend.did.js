@@ -8,6 +8,17 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
+export const _CaffeineStorageCreateCertificateResult = IDL.Record({
+  'method' : IDL.Text,
+  'blob_hash' : IDL.Text,
+});
+export const _CaffeineStorageRefillInformation = IDL.Record({
+  'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+});
+export const _CaffeineStorageRefillResult = IDL.Record({
+  'success' : IDL.Opt(IDL.Bool),
+  'topped_up_amount' : IDL.Opt(IDL.Nat),
+});
 export const UserRole = IDL.Variant({
   'admin' : IDL.Null,
   'user' : IDL.Null,
@@ -21,22 +32,10 @@ export const AIRecommendation = IDL.Record({
 export const Company = IDL.Record({ 'name' : IDL.Text, 'category' : IDL.Text });
 export const FranchiseApplication = IDL.Record({
   'id' : IDL.Nat,
+  'status' : IDL.Text,
   'city' : IDL.Text,
   'name' : IDL.Text,
 });
-export const Product = IDL.Record({
-  'id' : IDL.Nat,
-  'name' : IDL.Text,
-  'companyName' : IDL.Text,
-  'price' : IDL.Nat,
-});
-export const Vehicle = IDL.Record({
-  'id' : IDL.Nat,
-  'status' : IDL.Text,
-  'name' : IDL.Text,
-  'price' : IDL.Nat,
-});
-export const UserProfile = IDL.Record({ 'name' : IDL.Text });
 export const Order = IDL.Record({
   'id' : IDL.Nat,
   'status' : IDL.Text,
@@ -44,6 +43,40 @@ export const Order = IDL.Record({
   'productId' : IDL.Nat,
   'amount' : IDL.Nat,
 });
+export const Product = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'companyName' : IDL.Text,
+  'price' : IDL.Nat,
+});
+export const SparePart = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'stock' : IDL.Nat,
+  'category' : IDL.Text,
+  'brand' : IDL.Text,
+  'price' : IDL.Nat,
+});
+export const Technician = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'available' : IDL.Bool,
+  'experience' : IDL.Nat,
+  'specialty' : IDL.Text,
+  'location' : IDL.Text,
+});
+export const UserSummary = IDL.Record({
+  'principal' : IDL.Principal,
+  'name' : IDL.Text,
+});
+export const Vehicle = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Text,
+  'name' : IDL.Text,
+  'imageUrl' : IDL.Text,
+  'price' : IDL.Nat,
+});
+export const UserProfile = IDL.Record({ 'name' : IDL.Text });
 export const Stats = IDL.Record({
   'totalOrders' : IDL.Nat,
   'totalUsers' : IDL.Nat,
@@ -59,22 +92,69 @@ export const PaymentStatus = IDL.Record({
 });
 
 export const idlService = IDL.Service({
+  '_caffeineStorageBlobIsLive' : IDL.Func(
+      [IDL.Vec(IDL.Nat8)],
+      [IDL.Bool],
+      ['query'],
+    ),
+  '_caffeineStorageBlobsToDelete' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      ['query'],
+    ),
+  '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+      [IDL.Vec(IDL.Vec(IDL.Nat8))],
+      [],
+      [],
+    ),
+  '_caffeineStorageCreateCertificate' : IDL.Func(
+      [IDL.Text],
+      [_CaffeineStorageCreateCertificateResult],
+      [],
+    ),
+  '_caffeineStorageRefillCashier' : IDL.Func(
+      [IDL.Opt(_CaffeineStorageRefillInformation)],
+      [_CaffeineStorageRefillResult],
+      [],
+    ),
+  '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
   '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
   'addCompany' : IDL.Func([IDL.Text, IDL.Text], [], []),
   'addProduct' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
-  'addVehicle' : IDL.Func([IDL.Text, IDL.Nat], [], []),
+  'addSparePart' : IDL.Func(
+      [IDL.Text, IDL.Nat, IDL.Text, IDL.Text, IDL.Nat],
+      [],
+      [],
+    ),
+  'addTechnician' : IDL.Func([IDL.Text, IDL.Text, IDL.Text, IDL.Nat], [], []),
+  'addVehicle' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
   'applyFranchise' : IDL.Func([IDL.Text, IDL.Text], [], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+  'bookTechnician' : IDL.Func([IDL.Nat], [], []),
   'bookVehicle' : IDL.Func([IDL.Nat], [], []),
   'getAIRecommendation' : IDL.Func([], [AIRecommendation], ['query']),
   'getAllCompanies' : IDL.Func([], [IDL.Vec(Company)], ['query']),
   'getAllFranchises' : IDL.Func([], [IDL.Vec(FranchiseApplication)], ['query']),
+  'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
   'getAllProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
+  'getAllSpareParts' : IDL.Func([], [IDL.Vec(SparePart)], ['query']),
+  'getAllTechnicians' : IDL.Func([], [IDL.Vec(Technician)], ['query']),
+  'getAllUsers' : IDL.Func([], [IDL.Vec(UserSummary)], ['query']),
   'getAllVehicles' : IDL.Func([], [IDL.Vec(Vehicle)], ['query']),
   'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
   'getMyOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
+  'getSparePartsByCategory' : IDL.Func(
+      [IDL.Text],
+      [IDL.Vec(SparePart)],
+      ['query'],
+    ),
   'getStats' : IDL.Func([], [Stats], ['query']),
+  'getTechniciansBySpecialty' : IDL.Func(
+      [IDL.Text],
+      [IDL.Vec(Technician)],
+      ['query'],
+    ),
   'getTrackingInfo' : IDL.Func([], [TrackingInfo], ['query']),
   'getUserProfile' : IDL.Func(
       [IDL.Principal],
@@ -84,12 +164,25 @@ export const idlService = IDL.Service({
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
   'placeOrder' : IDL.Func([IDL.Nat, IDL.Nat], [], []),
   'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
+  'updateFranchiseStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'updateOrderStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
   'verifyPayment' : IDL.Func([IDL.Text], [PaymentStatus], ['query']),
 });
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
+  const _CaffeineStorageCreateCertificateResult = IDL.Record({
+    'method' : IDL.Text,
+    'blob_hash' : IDL.Text,
+  });
+  const _CaffeineStorageRefillInformation = IDL.Record({
+    'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
+  });
+  const _CaffeineStorageRefillResult = IDL.Record({
+    'success' : IDL.Opt(IDL.Bool),
+    'topped_up_amount' : IDL.Opt(IDL.Nat),
+  });
   const UserRole = IDL.Variant({
     'admin' : IDL.Null,
     'user' : IDL.Null,
@@ -103,22 +196,10 @@ export const idlFactory = ({ IDL }) => {
   const Company = IDL.Record({ 'name' : IDL.Text, 'category' : IDL.Text });
   const FranchiseApplication = IDL.Record({
     'id' : IDL.Nat,
+    'status' : IDL.Text,
     'city' : IDL.Text,
     'name' : IDL.Text,
   });
-  const Product = IDL.Record({
-    'id' : IDL.Nat,
-    'name' : IDL.Text,
-    'companyName' : IDL.Text,
-    'price' : IDL.Nat,
-  });
-  const Vehicle = IDL.Record({
-    'id' : IDL.Nat,
-    'status' : IDL.Text,
-    'name' : IDL.Text,
-    'price' : IDL.Nat,
-  });
-  const UserProfile = IDL.Record({ 'name' : IDL.Text });
   const Order = IDL.Record({
     'id' : IDL.Nat,
     'status' : IDL.Text,
@@ -126,6 +207,40 @@ export const idlFactory = ({ IDL }) => {
     'productId' : IDL.Nat,
     'amount' : IDL.Nat,
   });
+  const Product = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'companyName' : IDL.Text,
+    'price' : IDL.Nat,
+  });
+  const SparePart = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'stock' : IDL.Nat,
+    'category' : IDL.Text,
+    'brand' : IDL.Text,
+    'price' : IDL.Nat,
+  });
+  const Technician = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'available' : IDL.Bool,
+    'experience' : IDL.Nat,
+    'specialty' : IDL.Text,
+    'location' : IDL.Text,
+  });
+  const UserSummary = IDL.Record({
+    'principal' : IDL.Principal,
+    'name' : IDL.Text,
+  });
+  const Vehicle = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Text,
+    'name' : IDL.Text,
+    'imageUrl' : IDL.Text,
+    'price' : IDL.Nat,
+  });
+  const UserProfile = IDL.Record({ 'name' : IDL.Text });
   const Stats = IDL.Record({
     'totalOrders' : IDL.Nat,
     'totalUsers' : IDL.Nat,
@@ -141,12 +256,45 @@ export const idlFactory = ({ IDL }) => {
   });
   
   return IDL.Service({
+    '_caffeineStorageBlobIsLive' : IDL.Func(
+        [IDL.Vec(IDL.Nat8)],
+        [IDL.Bool],
+        ['query'],
+      ),
+    '_caffeineStorageBlobsToDelete' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        ['query'],
+      ),
+    '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
+        [IDL.Vec(IDL.Vec(IDL.Nat8))],
+        [],
+        [],
+      ),
+    '_caffeineStorageCreateCertificate' : IDL.Func(
+        [IDL.Text],
+        [_CaffeineStorageCreateCertificateResult],
+        [],
+      ),
+    '_caffeineStorageRefillCashier' : IDL.Func(
+        [IDL.Opt(_CaffeineStorageRefillInformation)],
+        [_CaffeineStorageRefillResult],
+        [],
+      ),
+    '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
     '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
     'addCompany' : IDL.Func([IDL.Text, IDL.Text], [], []),
     'addProduct' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
-    'addVehicle' : IDL.Func([IDL.Text, IDL.Nat], [], []),
+    'addSparePart' : IDL.Func(
+        [IDL.Text, IDL.Nat, IDL.Text, IDL.Text, IDL.Nat],
+        [],
+        [],
+      ),
+    'addTechnician' : IDL.Func([IDL.Text, IDL.Text, IDL.Text, IDL.Nat], [], []),
+    'addVehicle' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
     'applyFranchise' : IDL.Func([IDL.Text, IDL.Text], [], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+    'bookTechnician' : IDL.Func([IDL.Nat], [], []),
     'bookVehicle' : IDL.Func([IDL.Nat], [], []),
     'getAIRecommendation' : IDL.Func([], [AIRecommendation], ['query']),
     'getAllCompanies' : IDL.Func([], [IDL.Vec(Company)], ['query']),
@@ -155,12 +303,26 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(FranchiseApplication)],
         ['query'],
       ),
+    'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
     'getAllProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
+    'getAllSpareParts' : IDL.Func([], [IDL.Vec(SparePart)], ['query']),
+    'getAllTechnicians' : IDL.Func([], [IDL.Vec(Technician)], ['query']),
+    'getAllUsers' : IDL.Func([], [IDL.Vec(UserSummary)], ['query']),
     'getAllVehicles' : IDL.Func([], [IDL.Vec(Vehicle)], ['query']),
     'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
     'getMyOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
+    'getSparePartsByCategory' : IDL.Func(
+        [IDL.Text],
+        [IDL.Vec(SparePart)],
+        ['query'],
+      ),
     'getStats' : IDL.Func([], [Stats], ['query']),
+    'getTechniciansBySpecialty' : IDL.Func(
+        [IDL.Text],
+        [IDL.Vec(Technician)],
+        ['query'],
+      ),
     'getTrackingInfo' : IDL.Func([], [TrackingInfo], ['query']),
     'getUserProfile' : IDL.Func(
         [IDL.Principal],
@@ -170,6 +332,8 @@ export const idlFactory = ({ IDL }) => {
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
     'placeOrder' : IDL.Func([IDL.Nat, IDL.Nat], [], []),
     'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
+    'updateFranchiseStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'updateOrderStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
     'verifyPayment' : IDL.Func([IDL.Text], [PaymentStatus], ['query']),
   });
 };

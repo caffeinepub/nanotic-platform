@@ -1,20 +1,23 @@
-import Iter "mo:core/Iter";
-import Order "mo:core/Order";
 import Text "mo:core/Text";
-import Array "mo:core/Array";
 import Map "mo:core/Map";
+import Array "mo:core/Array";
 import Principal "mo:core/Principal";
 import Runtime "mo:core/Runtime";
 import Nat "mo:core/Nat";
+import Iter "mo:core/Iter";
+import Order "mo:core/Order";
 import MixinAuthorization "authorization/MixinAuthorization";
 import AccessControl "authorization/access-control";
+import Storage "blob-storage/Storage";
+import MixinStorage "blob-storage/Mixin";
+import Migration "migration";
 
+(with migration = Migration.run)
 actor {
-  // Initialize authorization system
   let accessControlState = AccessControl.initState();
   include MixinAuthorization(accessControlState);
+  include MixinStorage();
 
-  // User Profile Type
   public type UserProfile = {
     name : Text;
   };
@@ -43,6 +46,7 @@ actor {
     id : Nat;
     name : Text;
     city : Text;
+    status : Text;
   };
 
   public type Vehicle = {
@@ -50,6 +54,7 @@ actor {
     name : Text;
     price : Nat;
     status : Text;
+    imageUrl : Text;
   };
 
   public type PaymentStatus = {
@@ -72,6 +77,29 @@ actor {
     totalUsers : Nat;
     totalOrders : Nat;
     totalRevenue : Nat;
+  };
+
+  public type UserSummary = {
+    principal : Principal;
+    name : Text;
+  };
+
+  public type Technician = {
+    id : Nat;
+    name : Text;
+    specialty : Text;
+    location : Text;
+    experience : Nat;
+    available : Bool;
+  };
+
+  public type SparePart = {
+    id : Nat;
+    name : Text;
+    price : Nat;
+    category : Text;
+    brand : Text;
+    stock : Nat;
   };
 
   module Company {
@@ -98,21 +126,21 @@ actor {
     };
   };
 
-  // Persistent Maps for storage
   let userProfiles = Map.empty<Principal, UserProfile>();
   let companies = Map.empty<Text, Company>();
   let products = Map.empty<Nat, Product>();
   let orders = Map.empty<Nat, Order>();
   let franchises = Map.empty<Nat, FranchiseApplication>();
   let vehicles = Map.empty<Nat, Vehicle>();
+  let technicians = Map.empty<Nat, Technician>();
+  let spareParts = Map.empty<Nat, SparePart>();
 
-  // Counters for IDs
   var productIdCounter = 0;
   var orderIdCounter = 0;
   var franchiseIdCounter = 0;
   var vehicleIdCounter = 0;
-
-  // User Profile Functions
+  var technicianIdCounter = 0;
+  var sparePartIdCounter = 0;
 
   public query ({ caller }) func getCallerUserProfile() : async ?UserProfile {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
@@ -135,10 +163,8 @@ actor {
     userProfiles.add(caller, profile);
   };
 
-  // Companies Module
-
   public shared ({ caller }) func addCompany(name : Text, category : Text) : async () {
-    if (not AccessControl.isAdmin(accessControlState, caller)) {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
       Runtime.trap("Unauthorized: Only admins can add companies");
     };
     let company : Company = {
@@ -152,11 +178,9 @@ actor {
     companies.values().toArray().sort();
   };
 
-  // Products Module
-
   public shared ({ caller }) func addProduct(name : Text, price : Nat, companyName : Text) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
-      Runtime.trap("Unauthorized: Must be logged in to add product");
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can add products");
     };
     productIdCounter += 1;
     let product : Product = {
@@ -172,10 +196,8 @@ actor {
     products.values().toArray().sort(Product.compareByPrice);
   };
 
-  // Orders Module
-
   public shared ({ caller }) func placeOrder(productId : Nat, amount : Nat) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Must be logged in to place order");
     };
     orderIdCounter += 1;
@@ -190,16 +212,14 @@ actor {
   };
 
   public query ({ caller }) func getMyOrders() : async [Order] {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Must be logged in to view orders");
     };
     orders.values().toArray().filter(func(order) { order.user == caller });
   };
 
-  // Franchise Module
-
   public shared ({ caller }) func applyFranchise(name : Text, city : Text) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Must be logged in to apply for franchise");
     };
     franchiseIdCounter += 1;
@@ -207,6 +227,7 @@ actor {
       id = franchiseIdCounter;
       name;
       city;
+      status = "Pending";
     };
     franchises.add(franchiseIdCounter, franchise);
   };
@@ -215,11 +236,9 @@ actor {
     franchises.values().toArray().sort();
   };
 
-  // Rentals/Vehicles Module
-
-  public shared ({ caller }) func addVehicle(name : Text, price : Nat) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
-      Runtime.trap("Unauthorized: Must be logged in to add vehicle");
+  public shared ({ caller }) func addVehicle(name : Text, price : Nat, imageUrl : Text) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can add vehicles");
     };
     vehicleIdCounter += 1;
     let vehicle : Vehicle = {
@@ -227,12 +246,13 @@ actor {
       name;
       price;
       status = "Available";
+      imageUrl;
     };
     vehicles.add(vehicleIdCounter, vehicle);
   };
 
   public shared ({ caller }) func bookVehicle(id : Nat) : async () {
-    if (not AccessControl.hasPermission(accessControlState, caller, #user)) {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Must be logged in to book vehicle");
     };
     switch (vehicles.get(id)) {
@@ -246,6 +266,7 @@ actor {
           name = vehicle.name;
           price = vehicle.price;
           status = "Booked";
+          imageUrl = vehicle.imageUrl;
         };
         vehicles.add(id, updatedVehicle);
       };
@@ -256,13 +277,9 @@ actor {
     vehicles.values().toArray().sort();
   };
 
-  // Payment Module
-
   public query func verifyPayment(_paymentId : Text) : async PaymentStatus {
     { status = "Success"; message = "Payment verified successfully" };
   };
-
-  // Tracking Module
 
   public query func getTrackingInfo() : async TrackingInfo {
     {
@@ -270,8 +287,6 @@ actor {
       location = "Sector 12, Delhi - Live Simulated";
     };
   };
-
-  // AI Recommendations Module
 
   public query func getAIRecommendation() : async AIRecommendation {
     {
@@ -281,10 +296,8 @@ actor {
     };
   };
 
-  // Stats Module (Admin Only)
-
   public query ({ caller }) func getStats() : async Stats {
-    if (not AccessControl.isAdmin(accessControlState, caller)) {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
       Runtime.trap("Unauthorized: Only admins can view stats");
     };
 
@@ -301,5 +314,137 @@ actor {
       totalOrders;
       totalRevenue;
     };
+  };
+
+  // New Features per request
+  public shared ({ caller }) func updateFranchiseStatus(id : Nat, status : Text) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can update franchise status");
+    };
+    switch (franchises.get(id)) {
+      case (null) { Runtime.trap("Franchise not found") };
+      case (?franchise) {
+        let updatedFranchise : FranchiseApplication = {
+          id = franchise.id;
+          name = franchise.name;
+          city = franchise.city;
+          status;
+        };
+        franchises.add(id, updatedFranchise);
+      };
+    };
+  };
+
+  public query ({ caller }) func getAllOrders() : async [Order] {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can view all orders");
+    };
+    orders.values().toArray();
+  };
+
+  public shared ({ caller }) func updateOrderStatus(id : Nat, status : Text) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can update order status");
+    };
+    switch (orders.get(id)) {
+      case (null) { Runtime.trap("Order not found") };
+      case (?order) {
+        let updatedOrder : Order = {
+          id = order.id;
+          user = order.user;
+          productId = order.productId;
+          amount = order.amount;
+          status;
+        };
+        orders.add(id, updatedOrder);
+      };
+    };
+  };
+
+  public query ({ caller }) func getAllUsers() : async [UserSummary] {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can view all users");
+    };
+    let allUsers = userProfiles.toArray();
+    let userSummaries = allUsers.map(
+      func((principal, profile)) {
+        { principal; name = profile.name };
+      }
+    );
+    userSummaries;
+  };
+
+  // Technician and SparePart Features
+  public shared ({ caller }) func addTechnician(name : Text, specialty : Text, location : Text, experience : Nat) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can add technicians");
+    };
+    technicianIdCounter += 1;
+    let technician : Technician = {
+      id = technicianIdCounter;
+      name;
+      specialty;
+      location;
+      experience;
+      available = true;
+    };
+    technicians.add(technicianIdCounter, technician);
+  };
+
+  public query func getAllTechnicians() : async [Technician] {
+    technicians.values().toArray();
+  };
+
+  public query func getTechniciansBySpecialty(specialty : Text) : async [Technician] {
+    let filtered = technicians.values().toArray().filter(func(t) { t.specialty == specialty });
+    filtered;
+  };
+
+  public shared ({ caller }) func bookTechnician(id : Nat) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Must be logged in to book technician");
+    };
+    switch (technicians.get(id)) {
+      case (null) { Runtime.trap("Technician not found") };
+      case (?tech) {
+        if (not tech.available) {
+          Runtime.trap("Technician already booked");
+        };
+        let updatedTechnician : Technician = {
+          id = tech.id;
+          name = tech.name;
+          specialty = tech.specialty;
+          location = tech.location;
+          experience = tech.experience;
+          available = false;
+        };
+        technicians.add(id, updatedTechnician);
+      };
+    };
+  };
+
+  public shared ({ caller }) func addSparePart(name : Text, price : Nat, category : Text, brand : Text, stock : Nat) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
+      Runtime.trap("Unauthorized: Only admins can add spare parts");
+    };
+    sparePartIdCounter += 1;
+    let sparePart : SparePart = {
+      id = sparePartIdCounter;
+      name;
+      price;
+      category;
+      brand;
+      stock;
+    };
+    spareParts.add(sparePartIdCounter, sparePart);
+  };
+
+  public query func getAllSpareParts() : async [SparePart] {
+    spareParts.values().toArray();
+  };
+
+  public query func getSparePartsByCategory(category : Text) : async [SparePart] {
+    let filtered = spareParts.values().toArray().filter(func(sp) { sp.category == category });
+    filtered;
   };
 };

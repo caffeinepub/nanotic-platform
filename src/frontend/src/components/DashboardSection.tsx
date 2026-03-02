@@ -9,6 +9,15 @@ import {
   Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useInternetIdentity } from "../hooks/useInternetIdentity";
 import { useGetStats, useIsAdmin } from "../hooks/useQueries";
 
@@ -23,6 +32,52 @@ const container = {
 const item = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
+};
+
+// Sample order data for chart (6 months)
+const orderChartData = [
+  { month: "Oct", orders: 3 },
+  { month: "Nov", orders: 7 },
+  { month: "Dec", orders: 12 },
+  { month: "Jan", orders: 9 },
+  { month: "Feb", orders: 15 },
+  { month: "Mar", orders: 21 },
+];
+
+const revenueChartData = [
+  { month: "Oct", revenue: 42000 },
+  { month: "Nov", revenue: 95000 },
+  { month: "Dec", revenue: 168000 },
+  { month: "Jan", revenue: 120000 },
+  { month: "Feb", revenue: 210000 },
+  { month: "Mar", revenue: 295000 },
+];
+
+interface TooltipPayload {
+  value: number;
+  name: string;
+}
+
+interface TooltipProps {
+  active?: boolean;
+  payload?: TooltipPayload[];
+  label?: string;
+}
+
+const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="rounded-lg border border-border bg-card px-3 py-2 shadow-lg">
+        <p className="text-xs text-muted-foreground font-mono mb-1">{label}</p>
+        <p className="text-sm font-semibold text-primary">
+          {payload[0].name === "revenue"
+            ? `₹${Number(payload[0].value).toLocaleString("en-IN")}`
+            : payload[0].value}
+        </p>
+      </div>
+    );
+  }
+  return null;
 };
 
 export default function DashboardSection({
@@ -166,6 +221,100 @@ export default function DashboardSection({
               );
             })}
           </motion.div>
+
+          {/* Charts */}
+          <div className="grid md:grid-cols-2 gap-4 mt-4">
+            {/* Orders Chart */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="rounded-xl border border-border bg-card p-5"
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <ShoppingCart className="w-3.5 h-3.5 text-primary" />
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Orders (6M Trend)
+                </p>
+              </div>
+              <ResponsiveContainer width="100%" height={160}>
+                <BarChart
+                  data={orderChartData}
+                  margin={{ top: 0, right: 0, left: -20, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="oklch(0.22 0.015 240)"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 10, fill: "oklch(0.55 0.01 230)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: "oklch(0.55 0.01 230)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar
+                    dataKey="orders"
+                    fill="oklch(0.78 0.15 195 / 0.7)"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={32}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </motion.div>
+
+            {/* Revenue Chart */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="rounded-xl border border-border bg-card p-5"
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <IndianRupee className="w-3.5 h-3.5 text-amber-400" />
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Revenue (6M Trend)
+                </p>
+              </div>
+              <ResponsiveContainer width="100%" height={160}>
+                <BarChart
+                  data={revenueChartData}
+                  margin={{ top: 0, right: 0, left: -10, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="oklch(0.22 0.015 240)"
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fontSize: 10, fill: "oklch(0.55 0.01 230)" }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 10, fill: "oklch(0.55 0.01 230)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar
+                    dataKey="revenue"
+                    fill="oklch(0.78 0.18 80 / 0.7)"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={32}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </motion.div>
+          </div>
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
-import { useGetMyOrders } from "../hooks/useQueries";
+import { useGetAllProducts, useGetMyOrders } from "../hooks/useQueries";
 
 function getStatusClass(status: string) {
   const s = status.toLowerCase();
@@ -13,6 +13,12 @@ function getStatusClass(status: string) {
 
 export default function OrdersSection() {
   const { data: orders = [], isLoading } = useGetMyOrders();
+  const { data: products = [] } = useGetAllProducts();
+
+  const getProductName = (productId: bigint) => {
+    const product = products.find((p) => p.id === productId);
+    return product?.name ?? `Product #${String(productId)}`;
+  };
 
   return (
     <div className="space-y-6">
@@ -43,6 +49,7 @@ export default function OrdersSection() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          data-ocid="orders.empty_state"
           className="rounded-xl border border-dashed border-border bg-card/40 py-16 flex flex-col items-center justify-center gap-3 text-center"
         >
           <ShoppingCart className="w-8 h-8 text-muted-foreground/40" />
@@ -65,6 +72,7 @@ export default function OrdersSection() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.06, duration: 0.3 }}
+              data-ocid={`orders.item.${idx + 1}`}
               className="rounded-xl border border-border bg-card p-4 card-glow"
             >
               <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -73,11 +81,11 @@ export default function OrdersSection() {
                     <ShoppingCart className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm text-foreground">
-                      Order #{String(order.id)}
+                    <p className="font-semibold text-sm text-foreground truncate">
+                      {getProductName(order.productId)}
                     </p>
                     <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
-                      Product ID: {String(order.productId)}
+                      Order #{String(order.id)}
                     </p>
                   </div>
                 </div>

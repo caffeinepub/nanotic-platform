@@ -1,61 +1,46 @@
-# Nanotic Platform
+# Nanotic Platform - Full Upgrade v2
 
 ## Current State
-Basic EV & Solar Marketplace with companies and products. No auth, no orders, no advanced features.
+
+Nanotic EV & Solar marketplace with: Auth, Companies, Products, Orders, Franchise, Rentals, Tracking, AI Advisor, Payment, Stats. Backend now upgraded with blob-storage, getAllOrders, updateOrderStatus, getAllUsers, updateFranchiseStatus, vehicle imageUrl, franchise status. Frontend still has 10 issues unfixed, and all products/spare-parts/technicians are mixed together with no separation by category.
 
 ## Requested Changes (Diff)
 
 ### Add
-- **Auth**: User registration and login with role-based access (admin vs user)
-- **Orders**: Place orders for products, view my orders
-- **Franchise**: Apply for franchise (name, city), view franchise list
-- **Rentals/Vehicles**: Add vehicles, book a rental vehicle, view all rentals
-- **AI Recommendations**: Static AI recommendation panel (battery health, service due, recommendation)
-- **Admin Dashboard Stats**: Total users, total orders, total revenue
+- **Solar Section** (new nav): Solar products list + Solar technicians (list/book)
+- **EV Section** (new nav): EV products list + EV technicians (list/book)
+- **Spare Parts Section** (new nav): spare parts for EV and Solar, filterable, search, add (admin only)
+- **Technician data type**: id, name, specialty (Solar/EV), location, experience (years), available (bool)
+- **SparePart data type**: id, name, price, category (EV/Solar), brand, stock (Nat)
+- **Backend functions**: addTechnician (admin), getAllTechnicians, getTechniciansBySpecialty, bookTechnician, addSparePart (admin), getAllSpareParts, getSparePartsByCategory
+- **Admin Panel** section (admin-only nav): tabs for Users, All Orders, Franchise status management
+- **Dashboard charts**: recharts BarChart for orders and revenue
+- **Role badge** in sidebar
+- **Vehicle image upload** UI (blob-storage)
 
 ### Modify
-- Companies: now requires auth (admin role) to add
-- Products: now requires auth to add
+- **CompaniesSection**: show Add form only to admins
+- **ProductsSection**: show Add form only to admins; all users can order; add search + company filter
+- **RentalsSection**: show Add Vehicle form only to admins; add search + status filter; add image upload
+- **OrdersSection**: show product name instead of productId
+- **FranchiseSection**: show status badge (Pending/Approved/Rejected) on each application
+- **App.tsx**: Add Solar, EV, Spare Parts, Admin nav items; show role badge in sidebar profile
 
 ### Remove
 - Nothing removed
 
 ## Implementation Plan
 
-### Backend (Motoko)
-- `User` type: id, name, email, passwordHash, role (admin/user)
-- `Company` type: id, name, category
-- `Product` type: id, name, price (Nat), company
-- `Order` type: id, userId, product, amount, status
-- `Franchise` type: id, name, city
-- `Vehicle` type: id, vehicle, price, status (Available/Booked)
-
-**Functions:**
-- `register(name, email, password)` -> Result
-- `login(email, password)` -> Result<token>
-- `addCompany(name, category)` -- admin only
-- `getCompanies()` -> Company[]
-- `addProduct(name, price, company)` -- auth required
-- `getProducts()` -> Product[]
-- `placeOrder(product, amount)` -- auth required
-- `getMyOrders()` -- auth required
-- `applyFranchise(name, city)` -> void
-- `getFranchises()` -> Franchise[]
-- `addVehicle(vehicle, price)` -- auth required
-- `bookVehicle(id)` -- auth required
-- `getVehicles()` -> Vehicle[]
-- `getStats()` -> {users, orders, revenue} -- admin only
-- `getAIRecommendation()` -> static recommendation object
-- `getTracking()` -> static vehicle tracking info (vehicle id + simulated location)
-
-### Frontend (React)
-- Login / Register page
-- Dashboard with sidebar navigation
-- Companies tab (add + list)
-- Products tab (add + list)
-- Orders tab (place order + my orders)
-- Franchise tab (apply + list)
-- Rentals tab (add vehicle + book + list)
-- AI tab (recommendation panel)
-- Tracking tab (vehicle tracking panel with simulated live location)
-- Admin Stats panel (visible to admin only)
+1. **Backend**: New generate with Technician, SparePart types and all CRUD. Keep all existing APIs.
+2. **useQueries.ts**: Add hooks for all new backend functions + getAllOrders, updateOrderStatus, getAllUsers, updateFranchiseStatus.
+3. **SolarSection.tsx**: Solar products (filtered) + Solar technician cards with book button.
+4. **EVSection.tsx**: EV products (filtered) + EV technician cards with book button.
+5. **SparePartsSection.tsx**: Spare parts grid with category filter, search, add form (admin).
+6. **AdminSection.tsx**: 3 tabs - Users (role assign), All Orders (status update), Franchise (approve/reject).
+7. **DashboardSection**: Add recharts BarChart, role-aware stats.
+8. **ProductsSection**: isAdmin guard on add form + search + company filter.
+9. **RentalsSection**: isAdmin guard + search/filter + image upload UI.
+10. **CompaniesSection**: isAdmin guard on add form.
+11. **FranchiseSection**: status badge on each application.
+12. **OrdersSection**: resolve product name from products list.
+13. **App.tsx**: New nav items (Solar, EV, Spare Parts, Admin). Role badge in sidebar.

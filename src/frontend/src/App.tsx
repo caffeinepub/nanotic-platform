@@ -12,17 +12,22 @@ import {
   MapPin,
   Menu,
   Package,
+  Shield,
   ShoppingCart,
   Store,
+  Sun,
   User,
+  Wrench,
   X,
   Zap,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import AIAdvisorSection from "./components/AIAdvisorSection";
+import AdminSection from "./components/AdminSection";
 import CompaniesSection from "./components/CompaniesSection";
 import DashboardSection from "./components/DashboardSection";
+import EVSection from "./components/EVSection";
 import FranchiseSection from "./components/FranchiseSection";
 import LoginPage from "./components/LoginPage";
 import OrdersSection from "./components/OrdersSection";
@@ -30,15 +35,22 @@ import PaymentSection from "./components/PaymentSection";
 import ProductsSection from "./components/ProductsSection";
 import ProfileSetupModal from "./components/ProfileSetupModal";
 import RentalsSection from "./components/RentalsSection";
+import SolarSection from "./components/SolarSection";
+import SparePartsSection from "./components/SparePartsSection";
 import TrackingSection from "./components/TrackingSection";
 import { useInternetIdentity } from "./hooks/useInternetIdentity";
 import {
   useGetCallerUserProfile,
+  useGetCallerUserRole,
+  useIsAdmin,
   useSaveCallerUserProfile,
 } from "./hooks/useQueries";
 
 type Section =
   | "dashboard"
+  | "solar"
+  | "ev"
+  | "spare-parts"
   | "companies"
   | "products"
   | "orders"
@@ -46,14 +58,19 @@ type Section =
   | "rentals"
   | "tracking"
   | "ai"
-  | "payment";
+  | "payment"
+  | "admin";
 
-const NAV_ITEMS: {
+const BASE_NAV_ITEMS: {
   id: Section;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  adminOnly?: boolean;
 }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "solar", label: "Solar Energy", icon: Sun },
+  { id: "ev", label: "Electric Vehicles", icon: Zap },
+  { id: "spare-parts", label: "Spare Parts", icon: Wrench },
   { id: "companies", label: "Companies", icon: Building2 },
   { id: "products", label: "Products", icon: Package },
   { id: "orders", label: "My Orders", icon: ShoppingCart },
@@ -62,7 +79,14 @@ const NAV_ITEMS: {
   { id: "tracking", label: "Tracking", icon: MapPin },
   { id: "ai", label: "AI Advisor", icon: Bot },
   { id: "payment", label: "Payment", icon: CreditCard },
+  { id: "admin", label: "Admin Panel", icon: Shield, adminOnly: true },
 ];
+
+const ROLE_BADGE_CLASSES: Record<string, string> = {
+  admin: "bg-destructive/10 text-destructive border border-destructive/30",
+  user: "bg-primary/10 text-primary border border-primary/20",
+  guest: "bg-muted text-muted-foreground border border-border",
+};
 
 export default function App() {
   const { identity, isInitializing, clear } = useInternetIdentity();
@@ -76,6 +100,8 @@ export default function App() {
 
   const { data: userProfile, isLoading: profileLoading } =
     useGetCallerUserProfile();
+  const { data: isAdmin } = useIsAdmin();
+  const { data: userRole } = useGetCallerUserRole();
 
   useEffect(() => {
     if (!profileLoading && isAuthenticated) {
@@ -99,6 +125,11 @@ export default function App() {
     setActiveSection(id);
     setSidebarOpen(false);
   };
+
+  // Filter nav items: hide adminOnly items unless user is admin
+  const visibleNavItems = BASE_NAV_ITEMS.filter(
+    (item) => !item.adminOnly || isAdmin,
+  );
 
   // Show login page
   if (isInitializing) {
@@ -168,7 +199,9 @@ export default function App() {
     );
   }
 
-  const activeNavItem = NAV_ITEMS.find((n) => n.id === activeSection);
+  const activeNavItem = visibleNavItems.find((n) => n.id === activeSection);
+  const roleBadgeClass =
+    ROLE_BADGE_CLASSES[userRole as string] ?? ROLE_BADGE_CLASSES.guest;
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -236,7 +269,7 @@ export default function App() {
           aria-label="Main navigation"
         >
           <ul className="space-y-0.5 px-2">
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeSection === item.id;
               return (
@@ -245,6 +278,7 @@ export default function App() {
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     title={sidebarCollapsed ? item.label : undefined}
+                    data-ocid={`nav.${item.id}.link`}
                     className={`
                       w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-all
                       ${
@@ -303,7 +337,15 @@ export default function App() {
                   <p className="text-xs font-semibold text-sidebar-foreground truncate">
                     {profileName ?? "User"}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Connected</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    {userRole && (
+                      <span
+                        className={`text-[9px] font-mono px-1.5 py-0.5 rounded capitalize font-semibold ${roleBadgeClass}`}
+                      >
+                        {String(userRole)}
+                      </span>
+                    )}
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -315,6 +357,7 @@ export default function App() {
               clear();
             }}
             title={sidebarCollapsed ? "Sign Out" : undefined}
+            data-ocid="nav.signout.button"
             className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-destructive/10 transition-colors text-sm ${sidebarCollapsed ? "justify-center" : ""}`}
           >
             <LogOut className="w-4 h-4 flex-shrink-0" />
@@ -408,6 +451,9 @@ export default function App() {
                 {activeSection === "dashboard" && (
                   <DashboardSection profileName={profileName ?? undefined} />
                 )}
+                {activeSection === "solar" && <SolarSection />}
+                {activeSection === "ev" && <EVSection />}
+                {activeSection === "spare-parts" && <SparePartsSection />}
                 {activeSection === "companies" && <CompaniesSection />}
                 {activeSection === "products" && <ProductsSection />}
                 {activeSection === "orders" && <OrdersSection />}
@@ -416,6 +462,7 @@ export default function App() {
                 {activeSection === "tracking" && <TrackingSection />}
                 {activeSection === "ai" && <AIAdvisorSection />}
                 {activeSection === "payment" && <PaymentSection />}
+                {activeSection === "admin" && <AdminSection />}
               </motion.div>
             </AnimatePresence>
           </div>

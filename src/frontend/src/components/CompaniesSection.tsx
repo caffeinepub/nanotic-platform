@@ -22,7 +22,11 @@ import {
 import { AnimatePresence, type Variants, motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAddCompany, useGetAllCompanies } from "../hooks/useQueries";
+import {
+  useAddCompany,
+  useGetAllCompanies,
+  useIsAdmin,
+} from "../hooks/useQueries";
 
 const CATEGORIES = [
   { value: "EV", label: "Electric Vehicle", icon: Zap },
@@ -58,6 +62,7 @@ export default function CompaniesSection() {
   const [category, setCategory] = useState("");
 
   const { data: companies = [], isLoading } = useGetAllCompanies();
+  const { data: isAdmin } = useIsAdmin();
   const addCompany = useAddCompany();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -79,95 +84,97 @@ export default function CompaniesSection() {
 
   return (
     <div className="grid lg:grid-cols-[380px_1fr] gap-6 items-start">
-      {/* Add Company Form */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.4 }}
-        className="rounded-xl border border-border bg-card overflow-hidden"
-      >
-        <div className="px-5 py-4 border-b border-border flex items-center gap-3">
-          <div className="w-7 h-7 rounded-md bg-primary/10 border border-primary/25 flex items-center justify-center">
-            <Plus className="w-3.5 h-3.5 text-primary" />
-          </div>
-          <div>
-            <h3 className="font-display font-semibold text-sm text-foreground">
-              Add Company
-            </h3>
-            <p className="text-[11px] text-muted-foreground">
-              Register a new EV/Solar company
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="company-name"
-              className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
-            >
-              Company Name
-            </Label>
-            <Input
-              id="company-name"
-              placeholder="e.g. Tata Motors EV"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="bg-secondary border-border focus:border-primary/50 focus:ring-primary/20 h-10 text-sm placeholder:text-muted-foreground/50"
-              autoComplete="off"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="company-category"
-              className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
-            >
-              Category
-            </Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger
-                id="company-category"
-                className="bg-secondary border-border focus:border-primary/50 h-10 text-sm"
-              >
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover border-border">
-                {CATEGORIES.map(({ value, label, icon: Icon }) => (
-                  <SelectItem
-                    key={value}
-                    value={value}
-                    className="text-sm hover:bg-accent"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span>{label}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            type="submit"
-            disabled={addCompany.isPending}
-            className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm transition-all"
-          >
-            {addCompany.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Adding...
-              </>
-            ) : (
-              <>
-                <Plus className="mr-2 h-4 w-4" />
+      {/* Add Company Form — Admin only */}
+      {isAdmin && (
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4 }}
+          className="rounded-xl border border-border bg-card overflow-hidden"
+        >
+          <div className="px-5 py-4 border-b border-border flex items-center gap-3">
+            <div className="w-7 h-7 rounded-md bg-primary/10 border border-primary/25 flex items-center justify-center">
+              <Plus className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-display font-semibold text-sm text-foreground">
                 Add Company
-              </>
-            )}
-          </Button>
-        </form>
-      </motion.div>
+              </h3>
+              <p className="text-[11px] text-muted-foreground">
+                Register a new EV/Solar company
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="company-name"
+                className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+              >
+                Company Name
+              </Label>
+              <Input
+                id="company-name"
+                placeholder="e.g. Tata Motors EV"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="bg-secondary border-border focus:border-primary/50 focus:ring-primary/20 h-10 text-sm placeholder:text-muted-foreground/50"
+                autoComplete="off"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="company-category"
+                className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+              >
+                Category
+              </Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger
+                  id="company-category"
+                  className="bg-secondary border-border focus:border-primary/50 h-10 text-sm"
+                >
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border-border">
+                  {CATEGORIES.map(({ value, label, icon: Icon }) => (
+                    <SelectItem
+                      key={value}
+                      value={value}
+                      className="text-sm hover:bg-accent"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>{label}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={addCompany.isPending}
+              className="w-full h-10 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm transition-all"
+            >
+              {addCompany.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Adding...
+                </>
+              ) : (
+                <>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Company
+                </>
+              )}
+            </Button>
+          </form>
+        </motion.div>
+      )}
 
       {/* Companies List */}
       <div className="space-y-4">

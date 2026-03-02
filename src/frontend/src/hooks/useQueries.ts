@@ -5,10 +5,13 @@ import type {
   FranchiseApplication,
   Order,
   Product,
+  SparePart,
   Stats,
+  Technician,
   TrackingInfo,
   UserProfile,
   UserRole,
+  UserSummary,
   Vehicle,
 } from "../backend.d";
 import { useActor } from "./useActor";
@@ -114,6 +117,32 @@ export function useGetMyOrders() {
   });
 }
 
+export function useGetAllOrders() {
+  const { actor, isFetching } = useActor();
+  return useQuery<Order[]>({
+    queryKey: ["all-orders"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllOrders();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useUpdateOrderStatus() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: bigint; status: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateOrderStatus(id, status);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["all-orders"] });
+    },
+  });
+}
+
 // ─── Franchise ─────────────────────────────────────────────────
 
 export function useGetAllFranchises() {
@@ -142,6 +171,20 @@ export function useApplyFranchise() {
   });
 }
 
+export function useUpdateFranchiseStatus() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: bigint; status: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateFranchiseStatus(id, status);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["franchises"] });
+    },
+  });
+}
+
 // ─── Vehicles / Rentals ────────────────────────────────────────
 
 export function useGetAllVehicles() {
@@ -160,9 +203,17 @@ export function useAddVehicle() {
   const { actor } = useActor();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ name, price }: { name: string; price: bigint }) => {
+    mutationFn: async ({
+      name,
+      price,
+      imageUrl,
+    }: {
+      name: string;
+      price: bigint;
+      imageUrl: string;
+    }) => {
       if (!actor) throw new Error("Actor not ready");
-      return actor.addVehicle(name, price);
+      return actor.addVehicle(name, price, imageUrl);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vehicles"] });
@@ -181,6 +232,136 @@ export function useBookVehicle() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vehicles"] });
     },
+  });
+}
+
+// ─── Technicians ───────────────────────────────────────────────
+
+export function useGetAllTechnicians() {
+  const { actor, isFetching } = useActor();
+  return useQuery<Technician[]>({
+    queryKey: ["technicians"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllTechnicians();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetTechniciansBySpecialty(specialty: string) {
+  const { actor, isFetching } = useActor();
+  return useQuery<Technician[]>({
+    queryKey: ["technicians", specialty],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getTechniciansBySpecialty(specialty);
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useAddTechnician() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      specialty,
+      location,
+      experience,
+    }: {
+      name: string;
+      specialty: string;
+      location: string;
+      experience: bigint;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.addTechnician(name, specialty, location, experience);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["technicians"] });
+    },
+  });
+}
+
+export function useBookTechnician() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: bigint) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.bookTechnician(id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["technicians"] });
+    },
+  });
+}
+
+// ─── Spare Parts ───────────────────────────────────────────────
+
+export function useGetAllSpareParts() {
+  const { actor, isFetching } = useActor();
+  return useQuery<SparePart[]>({
+    queryKey: ["spare-parts"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllSpareParts();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetSparePartsByCategory(category: string) {
+  const { actor, isFetching } = useActor();
+  return useQuery<SparePart[]>({
+    queryKey: ["spare-parts", category],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getSparePartsByCategory(category);
+    },
+    enabled: !!actor && !isFetching && !!category,
+  });
+}
+
+export function useAddSparePart() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      price,
+      category,
+      brand,
+      stock,
+    }: {
+      name: string;
+      price: bigint;
+      category: string;
+      brand: string;
+      stock: bigint;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.addSparePart(name, price, category, brand, stock);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["spare-parts"] });
+    },
+  });
+}
+
+// ─── Users ─────────────────────────────────────────────────────
+
+export function useGetAllUsers() {
+  const { actor, isFetching } = useActor();
+  return useQuery<UserSummary[]>({
+    queryKey: ["all-users"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllUsers();
+    },
+    enabled: !!actor && !isFetching,
   });
 }
 

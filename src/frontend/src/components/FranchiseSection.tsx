@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -185,7 +186,7 @@ export default function FranchiseSection() {
                     <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
                       <Store className="w-4 h-4 text-primary" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold text-sm text-foreground truncate">
                         {franchise.name}
                       </p>
@@ -196,9 +197,18 @@ export default function FranchiseSection() {
                         </p>
                       </div>
                     </div>
-                    <span className="ml-auto font-mono text-[10px] text-muted-foreground flex-shrink-0">
-                      #{String(franchise.id)}
-                    </span>
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] px-2 py-0.5 border font-medium capitalize flex-shrink-0 ${
+                        franchise.status.toLowerCase() === "approved"
+                          ? "border-emerald-400/30 text-emerald-400 bg-emerald-400/5"
+                          : franchise.status.toLowerCase() === "rejected"
+                            ? "border-red-400/30 text-red-400 bg-red-400/5"
+                            : "border-amber-400/30 text-amber-400 bg-amber-400/5"
+                      }`}
+                    >
+                      {franchise.status}
+                    </Badge>
                   </div>
                 </motion.div>
               ))}
