@@ -89,9 +89,22 @@ export class ExternalBlob {
         return this;
     }
 }
+export interface Student {
+    id: bigint;
+    name: string;
+    email: string;
+    stage: string;
+    collegeId: bigint;
+}
 export interface _CaffeineStorageRefillResult {
     success?: boolean;
     topped_up_amount?: bigint;
+}
+export interface Product {
+    id: bigint;
+    name: string;
+    companyName: string;
+    price: bigint;
 }
 export interface FranchiseApplication {
     id: bigint;
@@ -103,8 +116,14 @@ export interface _CaffeineStorageRefillInformation {
     proposed_top_up_amount?: bigint;
 }
 export interface Stats {
+    totalRevenueINR: bigint;
+    completedJobs: bigint;
     totalOrders: bigint;
+    totalPaymentReleased: bigint;
+    totalWorkers: bigint;
+    totalJobs: bigint;
     totalUsers: bigint;
+    pendingJobs: bigint;
     totalRevenue: bigint;
 }
 export interface _CaffeineStorageCreateCertificateResult {
@@ -119,12 +138,12 @@ export interface SparePart {
     brand: string;
     price: bigint;
 }
-export interface Order {
+export interface Vehicle {
     id: bigint;
     status: string;
-    user: Principal;
-    productId: bigint;
-    amount: bigint;
+    name: string;
+    imageUrl: string;
+    price: bigint;
 }
 export interface Technician {
     id: bigint;
@@ -134,16 +153,50 @@ export interface Technician {
     specialty: string;
     location: string;
 }
-export interface Vehicle {
+export interface Order {
     id: bigint;
     status: string;
+    user: Principal;
+    productId: bigint;
+    amount: bigint;
+}
+export interface WorkforceApplication {
+    id: bigint;
+    status: string;
+    applicant: Principal;
+    appliedAt: string;
     name: string;
-    imageUrl: string;
-    price: bigint;
+    experience: bigint;
+    skill: string;
+    location: string;
 }
 export interface Company {
     name: string;
     category: string;
+}
+export interface Job {
+    id: bigint;
+    status: string;
+    workerId: bigint;
+    jobType: string;
+    description: string;
+    paymentHeld: boolean;
+    customerId: Principal;
+    amount: bigint;
+}
+export interface HierarchyNode {
+    id: bigint;
+    region: string;
+    name: string;
+    level: string;
+    parentId: bigint;
+}
+export interface CollegeMoU {
+    id: bigint;
+    status: string;
+    city: string;
+    collegeName: string;
+    studentsEnrolled: bigint;
 }
 export interface AIRecommendation {
     service: string;
@@ -158,18 +211,45 @@ export interface TrackingInfo {
     vehicle: string;
     location: string;
 }
+export interface PaymentSplit {
+    id: bigint;
+    jobId: bigint;
+    franchiseAmount: bigint;
+    workerAmount: bigint;
+    released: boolean;
+    companyAmount: bigint;
+}
+export interface Notification {
+    id: bigint;
+    userId: Principal;
+    read: boolean;
+    message: string;
+    category: string;
+}
 export interface PaymentStatus {
     status: string;
     message: string;
 }
-export interface Product {
+export interface Worker {
     id: bigint;
     name: string;
-    companyName: string;
-    price: bigint;
+    available: boolean;
+    specialty: string;
+    earnings: bigint;
+    rating: bigint;
+    location: string;
+    franchiseId: bigint;
 }
 export interface UserProfile {
     name: string;
+}
+export interface SupportTicket {
+    id: bigint;
+    status: string;
+    subject: string;
+    userId: Principal;
+    message: string;
+    response: string;
 }
 export enum UserRole {
     admin = "admin",
@@ -184,40 +264,78 @@ export interface backendInterface {
     _caffeineStorageRefillCashier(refillInformation: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult>;
     _caffeineStorageUpdateGatewayPrincipals(): Promise<void>;
     _initializeAccessControlWithSecret(userSecret: string): Promise<void>;
+    addCollegeMoU(collegeName: string, city: string): Promise<void>;
     addCompany(name: string, category: string): Promise<void>;
+    addHierarchyNode(name: string, level: string, region: string, parentId: bigint): Promise<void>;
+    addNotification(userId: Principal, message: string, category: string): Promise<void>;
     addProduct(name: string, price: bigint, companyName: string): Promise<void>;
     addSparePart(name: string, price: bigint, category: string, brand: string, stock: bigint): Promise<void>;
     addTechnician(name: string, specialty: string, location: string, experience: bigint): Promise<void>;
     addVehicle(name: string, price: bigint, imageUrl: string): Promise<void>;
+    addWorker(name: string, specialty: string, location: string, franchiseId: bigint): Promise<void>;
+    applyForWorkforce(name: string, skill: string, experience: bigint, location: string, appliedAt: string): Promise<void>;
     applyFranchise(name: string, city: string): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    autoAssignWorker(jobId: bigint): Promise<void>;
     bookTechnician(id: bigint): Promise<void>;
     bookVehicle(id: bigint): Promise<void>;
+    createJob(jobType: string, description: string, amount: bigint): Promise<void>;
+    createSupportTicket(subject: string, message: string): Promise<void>;
+    enrollStudent(name: string, collegeId: bigint, email: string): Promise<void>;
     getAIRecommendation(): Promise<AIRecommendation>;
+    getAllCollegeMoUs(): Promise<Array<CollegeMoU>>;
     getAllCompanies(): Promise<Array<Company>>;
     getAllFranchises(): Promise<Array<FranchiseApplication>>;
+    getAllHierarchyNodes(): Promise<Array<HierarchyNode>>;
+    getAllJobs(): Promise<Array<Job>>;
     getAllOrders(): Promise<Array<Order>>;
     getAllProducts(): Promise<Array<Product>>;
     getAllSpareParts(): Promise<Array<SparePart>>;
+    getAllStudents(): Promise<Array<Student>>;
+    getAllSupportTickets(): Promise<Array<SupportTicket>>;
     getAllTechnicians(): Promise<Array<Technician>>;
     getAllUsers(): Promise<Array<UserSummary>>;
     getAllVehicles(): Promise<Array<Vehicle>>;
+    getAllWorkers(): Promise<Array<Worker>>;
+    getAllWorkforceApplications(): Promise<Array<WorkforceApplication>>;
+    getAvailableWorkersBySpecialty(specialty: string): Promise<Array<Worker>>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
+    getChildNodes(parentId: bigint): Promise<Array<HierarchyNode>>;
+    getJobPaymentSplit(jobId: bigint): Promise<PaymentSplit | null>;
+    getMyJobs(): Promise<Array<Job>>;
+    getMyNotifications(): Promise<Array<Notification>>;
     getMyOrders(): Promise<Array<Order>>;
+    getMySupportTickets(): Promise<Array<SupportTicket>>;
+    getMyWorkforceApplication(): Promise<WorkforceApplication | null>;
+    getNodesByLevel(level: string): Promise<Array<HierarchyNode>>;
+    getPaymentSplits(): Promise<Array<PaymentSplit>>;
     getSparePartsByCategory(category: string): Promise<Array<SparePart>>;
     getStats(): Promise<Stats>;
+    getStudentsByCollege(collegeId: bigint): Promise<Array<Student>>;
     getTechniciansBySpecialty(specialty: string): Promise<Array<Technician>>;
     getTrackingInfo(): Promise<TrackingInfo>;
+    getUnreadCount(): Promise<bigint>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
+    getWorkerJobs(workerId: bigint): Promise<Array<Job>>;
     isCallerAdmin(): Promise<boolean>;
+    markAllNotificationsRead(): Promise<void>;
+    markNotificationRead(id: bigint): Promise<void>;
     placeOrder(productId: bigint, amount: bigint): Promise<void>;
+    resolveSupportTicket(id: bigint, response: string): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     updateFranchiseStatus(id: bigint, status: string): Promise<void>;
+    updateJobStatus(jobId: bigint, status: string): Promise<void>;
+    updateMoUStatus(id: bigint, status: string): Promise<void>;
     updateOrderStatus(id: bigint, status: string): Promise<void>;
+    updateStudentStage(id: bigint, stage: string): Promise<void>;
+    updateWorkerAvailability(id: bigint, available: boolean): Promise<void>;
+    updateWorkerEarnings(id: bigint, amount: bigint): Promise<void>;
+    updateWorkforceApplicationStatus(id: bigint, status: string): Promise<void>;
+    verifyAndCompleteJob(jobId: bigint): Promise<void>;
     verifyPayment(_paymentId: string): Promise<PaymentStatus>;
 }
-import type { UserProfile as _UserProfile, UserRole as _UserRole, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
+import type { PaymentSplit as _PaymentSplit, UserProfile as _UserProfile, UserRole as _UserRole, WorkforceApplication as _WorkforceApplication, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _caffeineStorageBlobIsLive(arg0: Uint8Array): Promise<boolean> {
@@ -318,6 +436,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async addCollegeMoU(arg0: string, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.addCollegeMoU(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.addCollegeMoU(arg0, arg1);
+            return result;
+        }
+    }
     async addCompany(arg0: string, arg1: string): Promise<void> {
         if (this.processError) {
             try {
@@ -329,6 +461,34 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.addCompany(arg0, arg1);
+            return result;
+        }
+    }
+    async addHierarchyNode(arg0: string, arg1: string, arg2: string, arg3: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.addHierarchyNode(arg0, arg1, arg2, arg3);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.addHierarchyNode(arg0, arg1, arg2, arg3);
+            return result;
+        }
+    }
+    async addNotification(arg0: Principal, arg1: string, arg2: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.addNotification(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.addNotification(arg0, arg1, arg2);
             return result;
         }
     }
@@ -388,6 +548,34 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async addWorker(arg0: string, arg1: string, arg2: string, arg3: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.addWorker(arg0, arg1, arg2, arg3);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.addWorker(arg0, arg1, arg2, arg3);
+            return result;
+        }
+    }
+    async applyForWorkforce(arg0: string, arg1: string, arg2: bigint, arg3: string, arg4: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.applyForWorkforce(arg0, arg1, arg2, arg3, arg4);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.applyForWorkforce(arg0, arg1, arg2, arg3, arg4);
+            return result;
+        }
+    }
     async applyFranchise(arg0: string, arg1: string): Promise<void> {
         if (this.processError) {
             try {
@@ -413,6 +601,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n8(this._uploadFile, this._downloadFile, arg1));
+            return result;
+        }
+    }
+    async autoAssignWorker(arg0: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.autoAssignWorker(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.autoAssignWorker(arg0);
             return result;
         }
     }
@@ -444,6 +646,48 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async createJob(arg0: string, arg1: string, arg2: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createJob(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createJob(arg0, arg1, arg2);
+            return result;
+        }
+    }
+    async createSupportTicket(arg0: string, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createSupportTicket(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createSupportTicket(arg0, arg1);
+            return result;
+        }
+    }
+    async enrollStudent(arg0: string, arg1: bigint, arg2: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.enrollStudent(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.enrollStudent(arg0, arg1, arg2);
+            return result;
+        }
+    }
     async getAIRecommendation(): Promise<AIRecommendation> {
         if (this.processError) {
             try {
@@ -455,6 +699,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.getAIRecommendation();
+            return result;
+        }
+    }
+    async getAllCollegeMoUs(): Promise<Array<CollegeMoU>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllCollegeMoUs();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllCollegeMoUs();
             return result;
         }
     }
@@ -483,6 +741,34 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.getAllFranchises();
+            return result;
+        }
+    }
+    async getAllHierarchyNodes(): Promise<Array<HierarchyNode>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllHierarchyNodes();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllHierarchyNodes();
+            return result;
+        }
+    }
+    async getAllJobs(): Promise<Array<Job>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllJobs();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllJobs();
             return result;
         }
     }
@@ -528,6 +814,34 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getAllStudents(): Promise<Array<Student>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllStudents();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllStudents();
+            return result;
+        }
+    }
+    async getAllSupportTickets(): Promise<Array<SupportTicket>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllSupportTickets();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllSupportTickets();
+            return result;
+        }
+    }
     async getAllTechnicians(): Promise<Array<Technician>> {
         if (this.processError) {
             try {
@@ -570,6 +884,48 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getAllWorkers(): Promise<Array<Worker>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllWorkers();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllWorkers();
+            return result;
+        }
+    }
+    async getAllWorkforceApplications(): Promise<Array<WorkforceApplication>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllWorkforceApplications();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllWorkforceApplications();
+            return result;
+        }
+    }
+    async getAvailableWorkersBySpecialty(arg0: string): Promise<Array<Worker>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAvailableWorkersBySpecialty(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAvailableWorkersBySpecialty(arg0);
+            return result;
+        }
+    }
     async getCallerUserProfile(): Promise<UserProfile | null> {
         if (this.processError) {
             try {
@@ -598,6 +954,62 @@ export class Backend implements backendInterface {
             return from_candid_UserRole_n11(this._uploadFile, this._downloadFile, result);
         }
     }
+    async getChildNodes(arg0: bigint): Promise<Array<HierarchyNode>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getChildNodes(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getChildNodes(arg0);
+            return result;
+        }
+    }
+    async getJobPaymentSplit(arg0: bigint): Promise<PaymentSplit | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getJobPaymentSplit(arg0);
+                return from_candid_opt_n13(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getJobPaymentSplit(arg0);
+            return from_candid_opt_n13(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyJobs(): Promise<Array<Job>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyJobs();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyJobs();
+            return result;
+        }
+    }
+    async getMyNotifications(): Promise<Array<Notification>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyNotifications();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyNotifications();
+            return result;
+        }
+    }
     async getMyOrders(): Promise<Array<Order>> {
         if (this.processError) {
             try {
@@ -609,6 +1021,62 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.getMyOrders();
+            return result;
+        }
+    }
+    async getMySupportTickets(): Promise<Array<SupportTicket>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMySupportTickets();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMySupportTickets();
+            return result;
+        }
+    }
+    async getMyWorkforceApplication(): Promise<WorkforceApplication | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyWorkforceApplication();
+                return from_candid_opt_n14(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyWorkforceApplication();
+            return from_candid_opt_n14(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getNodesByLevel(arg0: string): Promise<Array<HierarchyNode>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getNodesByLevel(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getNodesByLevel(arg0);
+            return result;
+        }
+    }
+    async getPaymentSplits(): Promise<Array<PaymentSplit>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getPaymentSplits();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getPaymentSplits();
             return result;
         }
     }
@@ -640,6 +1108,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getStudentsByCollege(arg0: bigint): Promise<Array<Student>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getStudentsByCollege(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getStudentsByCollege(arg0);
+            return result;
+        }
+    }
     async getTechniciansBySpecialty(arg0: string): Promise<Array<Technician>> {
         if (this.processError) {
             try {
@@ -668,6 +1150,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getUnreadCount(): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getUnreadCount();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getUnreadCount();
+            return result;
+        }
+    }
     async getUserProfile(arg0: Principal): Promise<UserProfile | null> {
         if (this.processError) {
             try {
@@ -680,6 +1176,20 @@ export class Backend implements backendInterface {
         } else {
             const result = await this.actor.getUserProfile(arg0);
             return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getWorkerJobs(arg0: bigint): Promise<Array<Job>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getWorkerJobs(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getWorkerJobs(arg0);
+            return result;
         }
     }
     async isCallerAdmin(): Promise<boolean> {
@@ -696,6 +1206,34 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async markAllNotificationsRead(): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.markAllNotificationsRead();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.markAllNotificationsRead();
+            return result;
+        }
+    }
+    async markNotificationRead(arg0: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.markNotificationRead(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.markNotificationRead(arg0);
+            return result;
+        }
+    }
     async placeOrder(arg0: bigint, arg1: bigint): Promise<void> {
         if (this.processError) {
             try {
@@ -707,6 +1245,20 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.placeOrder(arg0, arg1);
+            return result;
+        }
+    }
+    async resolveSupportTicket(arg0: bigint, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.resolveSupportTicket(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.resolveSupportTicket(arg0, arg1);
             return result;
         }
     }
@@ -738,6 +1290,34 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async updateJobStatus(arg0: bigint, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateJobStatus(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateJobStatus(arg0, arg1);
+            return result;
+        }
+    }
+    async updateMoUStatus(arg0: bigint, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateMoUStatus(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateMoUStatus(arg0, arg1);
+            return result;
+        }
+    }
     async updateOrderStatus(arg0: bigint, arg1: string): Promise<void> {
         if (this.processError) {
             try {
@@ -749,6 +1329,76 @@ export class Backend implements backendInterface {
             }
         } else {
             const result = await this.actor.updateOrderStatus(arg0, arg1);
+            return result;
+        }
+    }
+    async updateStudentStage(arg0: bigint, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateStudentStage(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateStudentStage(arg0, arg1);
+            return result;
+        }
+    }
+    async updateWorkerAvailability(arg0: bigint, arg1: boolean): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateWorkerAvailability(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateWorkerAvailability(arg0, arg1);
+            return result;
+        }
+    }
+    async updateWorkerEarnings(arg0: bigint, arg1: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateWorkerEarnings(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateWorkerEarnings(arg0, arg1);
+            return result;
+        }
+    }
+    async updateWorkforceApplicationStatus(arg0: bigint, arg1: string): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateWorkforceApplicationStatus(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateWorkforceApplicationStatus(arg0, arg1);
+            return result;
+        }
+    }
+    async verifyAndCompleteJob(arg0: bigint): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.verifyAndCompleteJob(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.verifyAndCompleteJob(arg0);
             return result;
         }
     }
@@ -774,6 +1424,12 @@ function from_candid__CaffeineStorageRefillResult_n4(_uploadFile: (file: Externa
     return from_candid_record_n5(_uploadFile, _downloadFile, value);
 }
 function from_candid_opt_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_PaymentSplit]): PaymentSplit | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_WorkforceApplication]): WorkforceApplication | null {
     return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {

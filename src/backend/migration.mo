@@ -3,16 +3,13 @@ import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
 
 module {
-  type UserProfile = {
-    name : Text;
-  };
-
-  type Company = {
+  // Old backend types (partial example)
+  type OldCompany = {
     name : Text;
     category : Text;
   };
 
-  type Product = {
+  type OldProduct = {
     id : Nat;
     name : Text;
     price : Nat;
@@ -31,6 +28,7 @@ module {
     id : Nat;
     name : Text;
     city : Text;
+    status : Text;
   };
 
   type OldVehicle = {
@@ -38,37 +36,36 @@ module {
     name : Text;
     price : Nat;
     status : Text;
+    imageUrl : Text;
   };
 
-  type Technician = {
-    id : Nat;
+  type OldUserProfile = {
     name : Text;
-    specialty : Text;
-    location : Text;
-    experience : Nat;
-    available : Bool;
   };
 
-  type SparePart = {
-    id : Nat;
-    name : Text;
-    price : Nat;
-    category : Text;
-    brand : Text;
-    stock : Nat;
-  };
+  type OldOrderId = Nat;
 
-  type OldActor = {
-    userProfiles : Map.Map<Principal, UserProfile>;
-    companies : Map.Map<Text, Company>;
-    products : Map.Map<Nat, Product>;
+  type OldBackend = {
+    companies : Map.Map<Text, OldCompany>;
+    products : Map.Map<Nat, OldProduct>;
     orders : Map.Map<Nat, OldOrder>;
     franchises : Map.Map<Nat, OldFranchiseApplication>;
     vehicles : Map.Map<Nat, OldVehicle>;
-    productIdCounter : Nat;
-    orderIdCounter : Nat;
-    franchiseIdCounter : Nat;
-    vehicleIdCounter : Nat;
+    userProfiles : Map.Map<Principal, OldUserProfile>;
+    // Other old types omitted for brevity
+  };
+
+  // New backend helpers (partial example)
+  type NewCompany = {
+    name : Text;
+    category : Text;
+  };
+
+  type NewProduct = {
+    id : Nat;
+    name : Text;
+    price : Nat;
+    companyName : Text;
   };
 
   type NewOrder = {
@@ -94,50 +91,59 @@ module {
     imageUrl : Text;
   };
 
-  type NewActor = {
-    userProfiles : Map.Map<Principal, UserProfile>;
-    companies : Map.Map<Text, Company>;
-    products : Map.Map<Nat, Product>;
+  type NewUserProfile = {
+    name : Text;
+  };
+
+  type NewOrderId = Nat;
+
+  type NewBackend = {
+    companies : Map.Map<Text, NewCompany>;
+    products : Map.Map<Nat, NewProduct>;
     orders : Map.Map<Nat, NewOrder>;
     franchises : Map.Map<Nat, NewFranchiseApplication>;
     vehicles : Map.Map<Nat, NewVehicle>;
-    productIdCounter : Nat;
-    orderIdCounter : Nat;
-    franchiseIdCounter : Nat;
-    vehicleIdCounter : Nat;
-    technicians : Map.Map<Nat, Technician>;
-    technicianIdCounter : Nat;
-    spareParts : Map.Map<Nat, SparePart>;
-    sparePartIdCounter : Nat;
+    userProfiles : Map.Map<Principal, NewUserProfile>;
+    // Other new types omitted for brevity
   };
 
-  public func run(old : OldActor) : NewActor {
+  public func run(old : OldBackend) : NewBackend {
+    let newCompanies = old.companies.map<Text, OldCompany, NewCompany>(
+      func(_key, oldCompany) {
+        oldCompany;
+      }
+    );
+
+    let newProducts = old.products.map<Nat, OldProduct, NewProduct>(
+      func(_key, oldProduct) {
+        oldProduct;
+      }
+    );
+
+    let newOrders = old.orders.map<Nat, OldOrder, NewOrder>(
+      func(_key, oldOrder) {
+        oldOrder;
+      }
+    );
+
     let newFranchises = old.franchises.map<Nat, OldFranchiseApplication, NewFranchiseApplication>(
-      func(_id, oldFranchiseApplication) {
-        {
-          oldFranchiseApplication with
-          status = "Pending";
-        };
+      func(_key, oldFranchise) {
+        oldFranchise;
       }
     );
 
     let newVehicles = old.vehicles.map<Nat, OldVehicle, NewVehicle>(
-      func(_id, oldVehicle) {
-        {
-          oldVehicle with
-          imageUrl = "";
-        };
+      func(_key, vehicle) {
+        vehicle;
       }
     );
 
-    {
-      old with
-      franchises = newFranchises;
-      vehicles = newVehicles;
-      technicians = Map.empty<Nat, Technician>();
-      spareParts = Map.empty<Nat, SparePart>();
-      technicianIdCounter = 0;
-      sparePartIdCounter = 0;
-    };
+    let newUserProfiles = old.userProfiles.map<Principal, OldUserProfile, NewUserProfile>(
+      func(_key, oldUserProfile) {
+        oldUserProfile;
+      }
+    );
+
+    { old with companies = newCompanies; products = newProducts; orders = newOrders; franchises = newFranchises; vehicles = newVehicles; userProfiles = newUserProfiles };
   };
 };

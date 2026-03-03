@@ -403,15 +403,10 @@ export function useGetAIRecommendation() {
 
 export function useGetStats() {
   const { actor, isFetching } = useActor();
-  return useQuery<Stats>({
+  return useQuery<Stats | null>({
     queryKey: ["stats"],
     queryFn: async () => {
-      if (!actor)
-        return {
-          totalOrders: BigInt(0),
-          totalUsers: BigInt(0),
-          totalRevenue: BigInt(0),
-        };
+      if (!actor) return null;
       return actor.getStats();
     },
     enabled: !!actor && !isFetching,
@@ -480,6 +475,501 @@ export function useVerifyPayment() {
     mutationFn: async (paymentId: string) => {
       if (!actor) throw new Error("Actor not ready");
       return actor.verifyPayment(paymentId);
+    },
+  });
+}
+
+// ─── Workers ───────────────────────────────────────────────────
+
+export function useGetAllWorkers() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["workers"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllWorkers();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetAvailableWorkersBySpecialty(specialty: string) {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["workers-available", specialty],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAvailableWorkersBySpecialty(specialty);
+    },
+    enabled: !!actor && !isFetching && !!specialty,
+  });
+}
+
+export function useAddWorker() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      specialty,
+      location,
+      franchiseId,
+    }: {
+      name: string;
+      specialty: string;
+      location: string;
+      franchiseId: bigint;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.addWorker(name, specialty, location, franchiseId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["workers"] });
+    },
+  });
+}
+
+export function useUpdateWorkerAvailability() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      available,
+    }: { id: bigint; available: boolean }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateWorkerAvailability(id, available);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["workers"] });
+    },
+  });
+}
+
+// ─── Jobs ──────────────────────────────────────────────────────
+
+export function useGetMyJobs() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["my-jobs"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getMyJobs();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetAllJobs() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["all-jobs"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllJobs();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useCreateJob() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      jobType,
+      description,
+      amount,
+    }: {
+      jobType: string;
+      description: string;
+      amount: bigint;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.createJob(jobType, description, amount);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my-jobs"] });
+    },
+  });
+}
+
+export function useAutoAssignWorker() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (jobId: bigint) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.autoAssignWorker(jobId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["all-jobs"] });
+    },
+  });
+}
+
+export function useUpdateJobStatus() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      jobId,
+      status,
+    }: { jobId: bigint; status: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateJobStatus(jobId, status);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["all-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["my-jobs"] });
+    },
+  });
+}
+
+export function useVerifyAndCompleteJob() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (jobId: bigint) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.verifyAndCompleteJob(jobId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["all-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["payment-splits"] });
+    },
+  });
+}
+
+// ─── Payment Splits ────────────────────────────────────────────
+
+export function useGetPaymentSplits() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["payment-splits"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getPaymentSplits();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+// ─── Hierarchy ─────────────────────────────────────────────────
+
+export function useGetAllHierarchyNodes() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["hierarchy"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllHierarchyNodes();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useAddHierarchyNode() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      level,
+      region,
+      parentId,
+    }: {
+      name: string;
+      level: string;
+      region: string;
+      parentId: bigint;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.addHierarchyNode(name, level, region, parentId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["hierarchy"] });
+    },
+  });
+}
+
+// ─── College MoU ───────────────────────────────────────────────
+
+export function useGetAllCollegeMoUs() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["college-mous"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllCollegeMoUs();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useAddCollegeMoU() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      collegeName,
+      city,
+    }: { collegeName: string; city: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.addCollegeMoU(collegeName, city);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["college-mous"] });
+    },
+  });
+}
+
+export function useUpdateMoUStatus() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: bigint; status: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateMoUStatus(id, status);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["college-mous"] });
+    },
+  });
+}
+
+export function useGetAllStudents() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["students"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllStudents();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useEnrollStudent() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      collegeId,
+      email,
+    }: {
+      name: string;
+      collegeId: bigint;
+      email: string;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.enrollStudent(name, collegeId, email);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+    },
+  });
+}
+
+export function useUpdateStudentStage() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, stage }: { id: bigint; stage: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateStudentStage(id, stage);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+    },
+  });
+}
+
+// ─── Workforce ─────────────────────────────────────────────────
+
+export function useApplyForWorkforce() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      skill,
+      experience,
+      location,
+      appliedAt,
+    }: {
+      name: string;
+      skill: string;
+      experience: bigint;
+      location: string;
+      appliedAt: string;
+    }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.applyForWorkforce(
+        name,
+        skill,
+        experience,
+        location,
+        appliedAt,
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my-workforce-application"] });
+    },
+  });
+}
+
+export function useGetMyWorkforceApplication() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["my-workforce-application"],
+    queryFn: async () => {
+      if (!actor) return null;
+      return actor.getMyWorkforceApplication();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetAllWorkforceApplications() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["all-workforce-applications"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllWorkforceApplications();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useUpdateWorkforceApplicationStatus() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: bigint; status: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.updateWorkforceApplicationStatus(id, status);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["all-workforce-applications"],
+      });
+    },
+  });
+}
+
+// ─── Support Tickets ───────────────────────────────────────────
+
+export function useCreateSupportTicket() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      subject,
+      message,
+    }: { subject: string; message: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.createSupportTicket(subject, message);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my-support-tickets"] });
+    },
+  });
+}
+
+export function useGetMySupportTickets() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["my-support-tickets"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getMySupportTickets();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetAllSupportTickets() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["all-support-tickets"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getAllSupportTickets();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useResolveSupportTicket() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, response }: { id: bigint; response: string }) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.resolveSupportTicket(id, response);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["all-support-tickets"] });
+    },
+  });
+}
+
+// ─── Notifications ─────────────────────────────────────────────
+
+export function useGetMyNotifications() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["my-notifications"],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getMyNotifications();
+    },
+    enabled: !!actor && !isFetching,
+  });
+}
+
+export function useGetUnreadCount() {
+  const { actor, isFetching } = useActor();
+  return useQuery({
+    queryKey: ["unread-count"],
+    queryFn: async () => {
+      if (!actor) return BigInt(0);
+      return actor.getUnreadCount();
+    },
+    enabled: !!actor && !isFetching,
+    refetchInterval: 30000,
+  });
+}
+
+export function useMarkNotificationRead() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: bigint) => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.markNotificationRead(id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my-notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["unread-count"] });
+    },
+  });
+}
+
+export function useMarkAllNotificationsRead() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!actor) throw new Error("Actor not ready");
+      return actor.markAllNotificationsRead();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["my-notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["unread-count"] });
     },
   });
 }

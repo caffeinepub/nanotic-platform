@@ -1,12 +1,17 @@
 import { Toaster } from "@/components/ui/sonner";
 import {
   Activity,
+  Bell,
   Bot,
+  Briefcase,
   Building2,
   Car,
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  GitBranch,
+  GraduationCap,
+  HelpCircle,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -17,6 +22,8 @@ import {
   Store,
   Sun,
   User,
+  UserPlus,
+  Users,
   Wrench,
   X,
   Zap,
@@ -25,11 +32,15 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import AIAdvisorSection from "./components/AIAdvisorSection";
 import AdminSection from "./components/AdminSection";
+import CollegeMoUSection from "./components/CollegeMoUSection";
 import CompaniesSection from "./components/CompaniesSection";
 import DashboardSection from "./components/DashboardSection";
 import EVSection from "./components/EVSection";
 import FranchiseSection from "./components/FranchiseSection";
+import HierarchySection from "./components/HierarchySection";
+import JobsSection from "./components/JobsSection";
 import LoginPage from "./components/LoginPage";
+import NotificationsSection from "./components/NotificationsSection";
 import OrdersSection from "./components/OrdersSection";
 import PaymentSection from "./components/PaymentSection";
 import ProductsSection from "./components/ProductsSection";
@@ -37,11 +48,15 @@ import ProfileSetupModal from "./components/ProfileSetupModal";
 import RentalsSection from "./components/RentalsSection";
 import SolarSection from "./components/SolarSection";
 import SparePartsSection from "./components/SparePartsSection";
+import SupportSection from "./components/SupportSection";
 import TrackingSection from "./components/TrackingSection";
+import WorkersSection from "./components/WorkersSection";
+import WorkforceSection from "./components/WorkforceSection";
 import { useInternetIdentity } from "./hooks/useInternetIdentity";
 import {
   useGetCallerUserProfile,
   useGetCallerUserRole,
+  useGetUnreadCount,
   useIsAdmin,
   useSaveCallerUserProfile,
 } from "./hooks/useQueries";
@@ -59,6 +74,13 @@ type Section =
   | "tracking"
   | "ai"
   | "payment"
+  | "workers"
+  | "jobs"
+  | "hierarchy"
+  | "college-mou"
+  | "workforce"
+  | "support"
+  | "notifications"
   | "admin";
 
 const BASE_NAV_ITEMS: {
@@ -79,6 +101,13 @@ const BASE_NAV_ITEMS: {
   { id: "tracking", label: "Tracking", icon: MapPin },
   { id: "ai", label: "AI Advisor", icon: Bot },
   { id: "payment", label: "Payment", icon: CreditCard },
+  { id: "workers", label: "Workers", icon: Users },
+  { id: "jobs", label: "Jobs", icon: Briefcase },
+  { id: "hierarchy", label: "Hierarchy", icon: GitBranch },
+  { id: "college-mou", label: "College MoU", icon: GraduationCap },
+  { id: "workforce", label: "Join Workforce", icon: UserPlus },
+  { id: "support", label: "Support", icon: HelpCircle },
+  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "admin", label: "Admin Panel", icon: Shield, adminOnly: true },
 ];
 
@@ -102,6 +131,7 @@ export default function App() {
     useGetCallerUserProfile();
   const { data: isAdmin } = useIsAdmin();
   const { data: userRole } = useGetCallerUserRole();
+  const { data: unreadCount = BigInt(0) } = useGetUnreadCount();
 
   useEffect(() => {
     if (!profileLoading && isAuthenticated) {
@@ -203,6 +233,8 @@ export default function App() {
   const roleBadgeClass =
     ROLE_BADGE_CLASSES[userRole as string] ?? ROLE_BADGE_CLASSES.guest;
 
+  const unreadNum = Number(unreadCount);
+
   return (
     <div className="min-h-screen bg-background flex">
       {/* Mobile Overlay */}
@@ -272,6 +304,7 @@ export default function App() {
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeSection === item.id;
+              const isNotif = item.id === "notifications";
               return (
                 <li key={item.id}>
                   <button
@@ -290,9 +323,16 @@ export default function App() {
                     `}
                     aria-current={isActive ? "page" : undefined}
                   >
-                    <Icon
-                      className={`w-4 h-4 flex-shrink-0 ${isActive ? "text-primary" : ""}`}
-                    />
+                    <span className="relative flex-shrink-0">
+                      <Icon
+                        className={`w-4 h-4 ${isActive ? "text-primary" : ""}`}
+                      />
+                      {isNotif && unreadNum > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-destructive text-[8px] font-bold text-white flex items-center justify-center leading-none">
+                          {unreadNum > 9 ? "9+" : unreadNum}
+                        </span>
+                      )}
+                    </span>
                     <AnimatePresence>
                       {!sidebarCollapsed && (
                         <motion.span
@@ -420,6 +460,22 @@ export default function App() {
 
             {/* Right side */}
             <div className="ml-auto flex items-center gap-3">
+              {/* Notifications bell */}
+              <button
+                type="button"
+                onClick={() => handleNavClick("notifications")}
+                data-ocid="header.notifications.button"
+                className="relative p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                aria-label="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadNum > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-destructive text-[9px] font-bold text-white flex items-center justify-center leading-none">
+                    {unreadNum > 9 ? "9+" : unreadNum}
+                  </span>
+                )}
+              </button>
+
               <div className="flex items-center gap-1.5">
                 <motion.div
                   animate={{ opacity: [1, 0.4, 1] }}
@@ -462,6 +518,13 @@ export default function App() {
                 {activeSection === "tracking" && <TrackingSection />}
                 {activeSection === "ai" && <AIAdvisorSection />}
                 {activeSection === "payment" && <PaymentSection />}
+                {activeSection === "workers" && <WorkersSection />}
+                {activeSection === "jobs" && <JobsSection />}
+                {activeSection === "hierarchy" && <HierarchySection />}
+                {activeSection === "college-mou" && <CollegeMoUSection />}
+                {activeSection === "workforce" && <WorkforceSection />}
+                {activeSection === "support" && <SupportSection />}
+                {activeSection === "notifications" && <NotificationsSection />}
                 {activeSection === "admin" && <AdminSection />}
               </motion.div>
             </AnimatePresence>

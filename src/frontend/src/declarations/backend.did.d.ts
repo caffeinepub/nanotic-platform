@@ -15,6 +15,13 @@ export interface AIRecommendation {
   'recommendation' : string,
   'health' : string,
 }
+export interface CollegeMoU {
+  'id' : bigint,
+  'status' : string,
+  'city' : string,
+  'collegeName' : string,
+  'studentsEnrolled' : bigint,
+}
 export interface Company { 'name' : string, 'category' : string }
 export interface FranchiseApplication {
   'id' : bigint,
@@ -22,12 +29,44 @@ export interface FranchiseApplication {
   'city' : string,
   'name' : string,
 }
+export interface HierarchyNode {
+  'id' : bigint,
+  'region' : string,
+  'name' : string,
+  'level' : string,
+  'parentId' : bigint,
+}
+export interface Job {
+  'id' : bigint,
+  'status' : string,
+  'workerId' : bigint,
+  'jobType' : string,
+  'description' : string,
+  'paymentHeld' : boolean,
+  'customerId' : Principal,
+  'amount' : bigint,
+}
+export interface Notification {
+  'id' : bigint,
+  'userId' : Principal,
+  'read' : boolean,
+  'message' : string,
+  'category' : string,
+}
 export interface Order {
   'id' : bigint,
   'status' : string,
   'user' : Principal,
   'productId' : bigint,
   'amount' : bigint,
+}
+export interface PaymentSplit {
+  'id' : bigint,
+  'jobId' : bigint,
+  'franchiseAmount' : bigint,
+  'workerAmount' : bigint,
+  'released' : boolean,
+  'companyAmount' : bigint,
 }
 export interface PaymentStatus { 'status' : string, 'message' : string }
 export interface Product {
@@ -45,9 +84,30 @@ export interface SparePart {
   'price' : bigint,
 }
 export interface Stats {
+  'totalRevenueINR' : bigint,
+  'completedJobs' : bigint,
   'totalOrders' : bigint,
+  'totalPaymentReleased' : bigint,
+  'totalWorkers' : bigint,
+  'totalJobs' : bigint,
   'totalUsers' : bigint,
+  'pendingJobs' : bigint,
   'totalRevenue' : bigint,
+}
+export interface Student {
+  'id' : bigint,
+  'name' : string,
+  'email' : string,
+  'stage' : string,
+  'collegeId' : bigint,
+}
+export interface SupportTicket {
+  'id' : bigint,
+  'status' : string,
+  'subject' : string,
+  'userId' : Principal,
+  'message' : string,
+  'response' : string,
 }
 export interface Technician {
   'id' : bigint,
@@ -69,6 +129,26 @@ export interface Vehicle {
   'name' : string,
   'imageUrl' : string,
   'price' : bigint,
+}
+export interface Worker {
+  'id' : bigint,
+  'name' : string,
+  'available' : boolean,
+  'specialty' : string,
+  'earnings' : bigint,
+  'rating' : bigint,
+  'location' : string,
+  'franchiseId' : bigint,
+}
+export interface WorkforceApplication {
+  'id' : bigint,
+  'status' : string,
+  'applicant' : Principal,
+  'appliedAt' : string,
+  'name' : string,
+  'experience' : bigint,
+  'skill' : string,
+  'location' : string,
 }
 export interface _CaffeineStorageCreateCertificateResult {
   'method' : string,
@@ -98,7 +178,10 @@ export interface _SERVICE {
   >,
   '_caffeineStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
   '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
+  'addCollegeMoU' : ActorMethod<[string, string], undefined>,
   'addCompany' : ActorMethod<[string, string], undefined>,
+  'addHierarchyNode' : ActorMethod<[string, string, string, bigint], undefined>,
+  'addNotification' : ActorMethod<[Principal, string, string], undefined>,
   'addProduct' : ActorMethod<[string, bigint, string], undefined>,
   'addSparePart' : ActorMethod<
     [string, bigint, string, string, bigint],
@@ -106,32 +189,70 @@ export interface _SERVICE {
   >,
   'addTechnician' : ActorMethod<[string, string, string, bigint], undefined>,
   'addVehicle' : ActorMethod<[string, bigint, string], undefined>,
+  'addWorker' : ActorMethod<[string, string, string, bigint], undefined>,
+  'applyForWorkforce' : ActorMethod<
+    [string, string, bigint, string, string],
+    undefined
+  >,
   'applyFranchise' : ActorMethod<[string, string], undefined>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
+  'autoAssignWorker' : ActorMethod<[bigint], undefined>,
   'bookTechnician' : ActorMethod<[bigint], undefined>,
   'bookVehicle' : ActorMethod<[bigint], undefined>,
+  'createJob' : ActorMethod<[string, string, bigint], undefined>,
+  'createSupportTicket' : ActorMethod<[string, string], undefined>,
+  'enrollStudent' : ActorMethod<[string, bigint, string], undefined>,
   'getAIRecommendation' : ActorMethod<[], AIRecommendation>,
+  'getAllCollegeMoUs' : ActorMethod<[], Array<CollegeMoU>>,
   'getAllCompanies' : ActorMethod<[], Array<Company>>,
   'getAllFranchises' : ActorMethod<[], Array<FranchiseApplication>>,
+  'getAllHierarchyNodes' : ActorMethod<[], Array<HierarchyNode>>,
+  'getAllJobs' : ActorMethod<[], Array<Job>>,
   'getAllOrders' : ActorMethod<[], Array<Order>>,
   'getAllProducts' : ActorMethod<[], Array<Product>>,
   'getAllSpareParts' : ActorMethod<[], Array<SparePart>>,
+  'getAllStudents' : ActorMethod<[], Array<Student>>,
+  'getAllSupportTickets' : ActorMethod<[], Array<SupportTicket>>,
   'getAllTechnicians' : ActorMethod<[], Array<Technician>>,
   'getAllUsers' : ActorMethod<[], Array<UserSummary>>,
   'getAllVehicles' : ActorMethod<[], Array<Vehicle>>,
+  'getAllWorkers' : ActorMethod<[], Array<Worker>>,
+  'getAllWorkforceApplications' : ActorMethod<[], Array<WorkforceApplication>>,
+  'getAvailableWorkersBySpecialty' : ActorMethod<[string], Array<Worker>>,
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
+  'getChildNodes' : ActorMethod<[bigint], Array<HierarchyNode>>,
+  'getJobPaymentSplit' : ActorMethod<[bigint], [] | [PaymentSplit]>,
+  'getMyJobs' : ActorMethod<[], Array<Job>>,
+  'getMyNotifications' : ActorMethod<[], Array<Notification>>,
   'getMyOrders' : ActorMethod<[], Array<Order>>,
+  'getMySupportTickets' : ActorMethod<[], Array<SupportTicket>>,
+  'getMyWorkforceApplication' : ActorMethod<[], [] | [WorkforceApplication]>,
+  'getNodesByLevel' : ActorMethod<[string], Array<HierarchyNode>>,
+  'getPaymentSplits' : ActorMethod<[], Array<PaymentSplit>>,
   'getSparePartsByCategory' : ActorMethod<[string], Array<SparePart>>,
   'getStats' : ActorMethod<[], Stats>,
+  'getStudentsByCollege' : ActorMethod<[bigint], Array<Student>>,
   'getTechniciansBySpecialty' : ActorMethod<[string], Array<Technician>>,
   'getTrackingInfo' : ActorMethod<[], TrackingInfo>,
+  'getUnreadCount' : ActorMethod<[], bigint>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
+  'getWorkerJobs' : ActorMethod<[bigint], Array<Job>>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
+  'markAllNotificationsRead' : ActorMethod<[], undefined>,
+  'markNotificationRead' : ActorMethod<[bigint], undefined>,
   'placeOrder' : ActorMethod<[bigint, bigint], undefined>,
+  'resolveSupportTicket' : ActorMethod<[bigint, string], undefined>,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
   'updateFranchiseStatus' : ActorMethod<[bigint, string], undefined>,
+  'updateJobStatus' : ActorMethod<[bigint, string], undefined>,
+  'updateMoUStatus' : ActorMethod<[bigint, string], undefined>,
   'updateOrderStatus' : ActorMethod<[bigint, string], undefined>,
+  'updateStudentStage' : ActorMethod<[bigint, string], undefined>,
+  'updateWorkerAvailability' : ActorMethod<[bigint, boolean], undefined>,
+  'updateWorkerEarnings' : ActorMethod<[bigint, bigint], undefined>,
+  'updateWorkforceApplicationStatus' : ActorMethod<[bigint, string], undefined>,
+  'verifyAndCompleteJob' : ActorMethod<[bigint], undefined>,
   'verifyPayment' : ActorMethod<[string], PaymentStatus>,
 }
 export declare const idlService: IDL.ServiceClass;

@@ -29,12 +29,36 @@ export const AIRecommendation = IDL.Record({
   'recommendation' : IDL.Text,
   'health' : IDL.Text,
 });
+export const CollegeMoU = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Text,
+  'city' : IDL.Text,
+  'collegeName' : IDL.Text,
+  'studentsEnrolled' : IDL.Nat,
+});
 export const Company = IDL.Record({ 'name' : IDL.Text, 'category' : IDL.Text });
 export const FranchiseApplication = IDL.Record({
   'id' : IDL.Nat,
   'status' : IDL.Text,
   'city' : IDL.Text,
   'name' : IDL.Text,
+});
+export const HierarchyNode = IDL.Record({
+  'id' : IDL.Nat,
+  'region' : IDL.Text,
+  'name' : IDL.Text,
+  'level' : IDL.Text,
+  'parentId' : IDL.Nat,
+});
+export const Job = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Text,
+  'workerId' : IDL.Nat,
+  'jobType' : IDL.Text,
+  'description' : IDL.Text,
+  'paymentHeld' : IDL.Bool,
+  'customerId' : IDL.Principal,
+  'amount' : IDL.Nat,
 });
 export const Order = IDL.Record({
   'id' : IDL.Nat,
@@ -57,6 +81,21 @@ export const SparePart = IDL.Record({
   'brand' : IDL.Text,
   'price' : IDL.Nat,
 });
+export const Student = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'email' : IDL.Text,
+  'stage' : IDL.Text,
+  'collegeId' : IDL.Nat,
+});
+export const SupportTicket = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Text,
+  'subject' : IDL.Text,
+  'userId' : IDL.Principal,
+  'message' : IDL.Text,
+  'response' : IDL.Text,
+});
 export const Technician = IDL.Record({
   'id' : IDL.Nat,
   'name' : IDL.Text,
@@ -76,10 +115,51 @@ export const Vehicle = IDL.Record({
   'imageUrl' : IDL.Text,
   'price' : IDL.Nat,
 });
+export const Worker = IDL.Record({
+  'id' : IDL.Nat,
+  'name' : IDL.Text,
+  'available' : IDL.Bool,
+  'specialty' : IDL.Text,
+  'earnings' : IDL.Nat,
+  'rating' : IDL.Nat,
+  'location' : IDL.Text,
+  'franchiseId' : IDL.Nat,
+});
+export const WorkforceApplication = IDL.Record({
+  'id' : IDL.Nat,
+  'status' : IDL.Text,
+  'applicant' : IDL.Principal,
+  'appliedAt' : IDL.Text,
+  'name' : IDL.Text,
+  'experience' : IDL.Nat,
+  'skill' : IDL.Text,
+  'location' : IDL.Text,
+});
 export const UserProfile = IDL.Record({ 'name' : IDL.Text });
+export const PaymentSplit = IDL.Record({
+  'id' : IDL.Nat,
+  'jobId' : IDL.Nat,
+  'franchiseAmount' : IDL.Nat,
+  'workerAmount' : IDL.Nat,
+  'released' : IDL.Bool,
+  'companyAmount' : IDL.Nat,
+});
+export const Notification = IDL.Record({
+  'id' : IDL.Nat,
+  'userId' : IDL.Principal,
+  'read' : IDL.Bool,
+  'message' : IDL.Text,
+  'category' : IDL.Text,
+});
 export const Stats = IDL.Record({
+  'totalRevenueINR' : IDL.Nat,
+  'completedJobs' : IDL.Nat,
   'totalOrders' : IDL.Nat,
+  'totalPaymentReleased' : IDL.Nat,
+  'totalWorkers' : IDL.Nat,
+  'totalJobs' : IDL.Nat,
   'totalUsers' : IDL.Nat,
+  'pendingJobs' : IDL.Nat,
   'totalRevenue' : IDL.Nat,
 });
 export const TrackingInfo = IDL.Record({
@@ -119,7 +199,14 @@ export const idlService = IDL.Service({
     ),
   '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
   '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+  'addCollegeMoU' : IDL.Func([IDL.Text, IDL.Text], [], []),
   'addCompany' : IDL.Func([IDL.Text, IDL.Text], [], []),
+  'addHierarchyNode' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Text, IDL.Nat],
+      [],
+      [],
+    ),
+  'addNotification' : IDL.Func([IDL.Principal, IDL.Text, IDL.Text], [], []),
   'addProduct' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
   'addSparePart' : IDL.Func(
       [IDL.Text, IDL.Nat, IDL.Text, IDL.Text, IDL.Nat],
@@ -128,44 +215,99 @@ export const idlService = IDL.Service({
     ),
   'addTechnician' : IDL.Func([IDL.Text, IDL.Text, IDL.Text, IDL.Nat], [], []),
   'addVehicle' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
+  'addWorker' : IDL.Func([IDL.Text, IDL.Text, IDL.Text, IDL.Nat], [], []),
+  'applyForWorkforce' : IDL.Func(
+      [IDL.Text, IDL.Text, IDL.Nat, IDL.Text, IDL.Text],
+      [],
+      [],
+    ),
   'applyFranchise' : IDL.Func([IDL.Text, IDL.Text], [], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+  'autoAssignWorker' : IDL.Func([IDL.Nat], [], []),
   'bookTechnician' : IDL.Func([IDL.Nat], [], []),
   'bookVehicle' : IDL.Func([IDL.Nat], [], []),
+  'createJob' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [], []),
+  'createSupportTicket' : IDL.Func([IDL.Text, IDL.Text], [], []),
+  'enrollStudent' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
   'getAIRecommendation' : IDL.Func([], [AIRecommendation], ['query']),
+  'getAllCollegeMoUs' : IDL.Func([], [IDL.Vec(CollegeMoU)], ['query']),
   'getAllCompanies' : IDL.Func([], [IDL.Vec(Company)], ['query']),
   'getAllFranchises' : IDL.Func([], [IDL.Vec(FranchiseApplication)], ['query']),
+  'getAllHierarchyNodes' : IDL.Func([], [IDL.Vec(HierarchyNode)], ['query']),
+  'getAllJobs' : IDL.Func([], [IDL.Vec(Job)], ['query']),
   'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
   'getAllProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
   'getAllSpareParts' : IDL.Func([], [IDL.Vec(SparePart)], ['query']),
+  'getAllStudents' : IDL.Func([], [IDL.Vec(Student)], ['query']),
+  'getAllSupportTickets' : IDL.Func([], [IDL.Vec(SupportTicket)], ['query']),
   'getAllTechnicians' : IDL.Func([], [IDL.Vec(Technician)], ['query']),
   'getAllUsers' : IDL.Func([], [IDL.Vec(UserSummary)], ['query']),
   'getAllVehicles' : IDL.Func([], [IDL.Vec(Vehicle)], ['query']),
+  'getAllWorkers' : IDL.Func([], [IDL.Vec(Worker)], ['query']),
+  'getAllWorkforceApplications' : IDL.Func(
+      [],
+      [IDL.Vec(WorkforceApplication)],
+      ['query'],
+    ),
+  'getAvailableWorkersBySpecialty' : IDL.Func(
+      [IDL.Text],
+      [IDL.Vec(Worker)],
+      ['query'],
+    ),
   'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+  'getChildNodes' : IDL.Func([IDL.Nat], [IDL.Vec(HierarchyNode)], ['query']),
+  'getJobPaymentSplit' : IDL.Func(
+      [IDL.Nat],
+      [IDL.Opt(PaymentSplit)],
+      ['query'],
+    ),
+  'getMyJobs' : IDL.Func([], [IDL.Vec(Job)], ['query']),
+  'getMyNotifications' : IDL.Func([], [IDL.Vec(Notification)], ['query']),
   'getMyOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
+  'getMySupportTickets' : IDL.Func([], [IDL.Vec(SupportTicket)], ['query']),
+  'getMyWorkforceApplication' : IDL.Func(
+      [],
+      [IDL.Opt(WorkforceApplication)],
+      ['query'],
+    ),
+  'getNodesByLevel' : IDL.Func([IDL.Text], [IDL.Vec(HierarchyNode)], ['query']),
+  'getPaymentSplits' : IDL.Func([], [IDL.Vec(PaymentSplit)], ['query']),
   'getSparePartsByCategory' : IDL.Func(
       [IDL.Text],
       [IDL.Vec(SparePart)],
       ['query'],
     ),
   'getStats' : IDL.Func([], [Stats], ['query']),
+  'getStudentsByCollege' : IDL.Func([IDL.Nat], [IDL.Vec(Student)], ['query']),
   'getTechniciansBySpecialty' : IDL.Func(
       [IDL.Text],
       [IDL.Vec(Technician)],
       ['query'],
     ),
   'getTrackingInfo' : IDL.Func([], [TrackingInfo], ['query']),
+  'getUnreadCount' : IDL.Func([], [IDL.Nat], ['query']),
   'getUserProfile' : IDL.Func(
       [IDL.Principal],
       [IDL.Opt(UserProfile)],
       ['query'],
     ),
+  'getWorkerJobs' : IDL.Func([IDL.Nat], [IDL.Vec(Job)], ['query']),
   'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+  'markAllNotificationsRead' : IDL.Func([], [], []),
+  'markNotificationRead' : IDL.Func([IDL.Nat], [], []),
   'placeOrder' : IDL.Func([IDL.Nat, IDL.Nat], [], []),
+  'resolveSupportTicket' : IDL.Func([IDL.Nat, IDL.Text], [], []),
   'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
   'updateFranchiseStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'updateJobStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'updateMoUStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
   'updateOrderStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'updateStudentStage' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'updateWorkerAvailability' : IDL.Func([IDL.Nat, IDL.Bool], [], []),
+  'updateWorkerEarnings' : IDL.Func([IDL.Nat, IDL.Nat], [], []),
+  'updateWorkforceApplicationStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+  'verifyAndCompleteJob' : IDL.Func([IDL.Nat], [], []),
   'verifyPayment' : IDL.Func([IDL.Text], [PaymentStatus], ['query']),
 });
 
@@ -193,12 +335,36 @@ export const idlFactory = ({ IDL }) => {
     'recommendation' : IDL.Text,
     'health' : IDL.Text,
   });
+  const CollegeMoU = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Text,
+    'city' : IDL.Text,
+    'collegeName' : IDL.Text,
+    'studentsEnrolled' : IDL.Nat,
+  });
   const Company = IDL.Record({ 'name' : IDL.Text, 'category' : IDL.Text });
   const FranchiseApplication = IDL.Record({
     'id' : IDL.Nat,
     'status' : IDL.Text,
     'city' : IDL.Text,
     'name' : IDL.Text,
+  });
+  const HierarchyNode = IDL.Record({
+    'id' : IDL.Nat,
+    'region' : IDL.Text,
+    'name' : IDL.Text,
+    'level' : IDL.Text,
+    'parentId' : IDL.Nat,
+  });
+  const Job = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Text,
+    'workerId' : IDL.Nat,
+    'jobType' : IDL.Text,
+    'description' : IDL.Text,
+    'paymentHeld' : IDL.Bool,
+    'customerId' : IDL.Principal,
+    'amount' : IDL.Nat,
   });
   const Order = IDL.Record({
     'id' : IDL.Nat,
@@ -221,6 +387,21 @@ export const idlFactory = ({ IDL }) => {
     'brand' : IDL.Text,
     'price' : IDL.Nat,
   });
+  const Student = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'email' : IDL.Text,
+    'stage' : IDL.Text,
+    'collegeId' : IDL.Nat,
+  });
+  const SupportTicket = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Text,
+    'subject' : IDL.Text,
+    'userId' : IDL.Principal,
+    'message' : IDL.Text,
+    'response' : IDL.Text,
+  });
   const Technician = IDL.Record({
     'id' : IDL.Nat,
     'name' : IDL.Text,
@@ -240,10 +421,51 @@ export const idlFactory = ({ IDL }) => {
     'imageUrl' : IDL.Text,
     'price' : IDL.Nat,
   });
+  const Worker = IDL.Record({
+    'id' : IDL.Nat,
+    'name' : IDL.Text,
+    'available' : IDL.Bool,
+    'specialty' : IDL.Text,
+    'earnings' : IDL.Nat,
+    'rating' : IDL.Nat,
+    'location' : IDL.Text,
+    'franchiseId' : IDL.Nat,
+  });
+  const WorkforceApplication = IDL.Record({
+    'id' : IDL.Nat,
+    'status' : IDL.Text,
+    'applicant' : IDL.Principal,
+    'appliedAt' : IDL.Text,
+    'name' : IDL.Text,
+    'experience' : IDL.Nat,
+    'skill' : IDL.Text,
+    'location' : IDL.Text,
+  });
   const UserProfile = IDL.Record({ 'name' : IDL.Text });
+  const PaymentSplit = IDL.Record({
+    'id' : IDL.Nat,
+    'jobId' : IDL.Nat,
+    'franchiseAmount' : IDL.Nat,
+    'workerAmount' : IDL.Nat,
+    'released' : IDL.Bool,
+    'companyAmount' : IDL.Nat,
+  });
+  const Notification = IDL.Record({
+    'id' : IDL.Nat,
+    'userId' : IDL.Principal,
+    'read' : IDL.Bool,
+    'message' : IDL.Text,
+    'category' : IDL.Text,
+  });
   const Stats = IDL.Record({
+    'totalRevenueINR' : IDL.Nat,
+    'completedJobs' : IDL.Nat,
     'totalOrders' : IDL.Nat,
+    'totalPaymentReleased' : IDL.Nat,
+    'totalWorkers' : IDL.Nat,
+    'totalJobs' : IDL.Nat,
     'totalUsers' : IDL.Nat,
+    'pendingJobs' : IDL.Nat,
     'totalRevenue' : IDL.Nat,
   });
   const TrackingInfo = IDL.Record({
@@ -283,7 +505,14 @@ export const idlFactory = ({ IDL }) => {
       ),
     '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
     '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+    'addCollegeMoU' : IDL.Func([IDL.Text, IDL.Text], [], []),
     'addCompany' : IDL.Func([IDL.Text, IDL.Text], [], []),
+    'addHierarchyNode' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Text, IDL.Nat],
+        [],
+        [],
+      ),
+    'addNotification' : IDL.Func([IDL.Principal, IDL.Text, IDL.Text], [], []),
     'addProduct' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
     'addSparePart' : IDL.Func(
         [IDL.Text, IDL.Nat, IDL.Text, IDL.Text, IDL.Nat],
@@ -292,48 +521,107 @@ export const idlFactory = ({ IDL }) => {
       ),
     'addTechnician' : IDL.Func([IDL.Text, IDL.Text, IDL.Text, IDL.Nat], [], []),
     'addVehicle' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
+    'addWorker' : IDL.Func([IDL.Text, IDL.Text, IDL.Text, IDL.Nat], [], []),
+    'applyForWorkforce' : IDL.Func(
+        [IDL.Text, IDL.Text, IDL.Nat, IDL.Text, IDL.Text],
+        [],
+        [],
+      ),
     'applyFranchise' : IDL.Func([IDL.Text, IDL.Text], [], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+    'autoAssignWorker' : IDL.Func([IDL.Nat], [], []),
     'bookTechnician' : IDL.Func([IDL.Nat], [], []),
     'bookVehicle' : IDL.Func([IDL.Nat], [], []),
+    'createJob' : IDL.Func([IDL.Text, IDL.Text, IDL.Nat], [], []),
+    'createSupportTicket' : IDL.Func([IDL.Text, IDL.Text], [], []),
+    'enrollStudent' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
     'getAIRecommendation' : IDL.Func([], [AIRecommendation], ['query']),
+    'getAllCollegeMoUs' : IDL.Func([], [IDL.Vec(CollegeMoU)], ['query']),
     'getAllCompanies' : IDL.Func([], [IDL.Vec(Company)], ['query']),
     'getAllFranchises' : IDL.Func(
         [],
         [IDL.Vec(FranchiseApplication)],
         ['query'],
       ),
+    'getAllHierarchyNodes' : IDL.Func([], [IDL.Vec(HierarchyNode)], ['query']),
+    'getAllJobs' : IDL.Func([], [IDL.Vec(Job)], ['query']),
     'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
     'getAllProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
     'getAllSpareParts' : IDL.Func([], [IDL.Vec(SparePart)], ['query']),
+    'getAllStudents' : IDL.Func([], [IDL.Vec(Student)], ['query']),
+    'getAllSupportTickets' : IDL.Func([], [IDL.Vec(SupportTicket)], ['query']),
     'getAllTechnicians' : IDL.Func([], [IDL.Vec(Technician)], ['query']),
     'getAllUsers' : IDL.Func([], [IDL.Vec(UserSummary)], ['query']),
     'getAllVehicles' : IDL.Func([], [IDL.Vec(Vehicle)], ['query']),
+    'getAllWorkers' : IDL.Func([], [IDL.Vec(Worker)], ['query']),
+    'getAllWorkforceApplications' : IDL.Func(
+        [],
+        [IDL.Vec(WorkforceApplication)],
+        ['query'],
+      ),
+    'getAvailableWorkersBySpecialty' : IDL.Func(
+        [IDL.Text],
+        [IDL.Vec(Worker)],
+        ['query'],
+      ),
     'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+    'getChildNodes' : IDL.Func([IDL.Nat], [IDL.Vec(HierarchyNode)], ['query']),
+    'getJobPaymentSplit' : IDL.Func(
+        [IDL.Nat],
+        [IDL.Opt(PaymentSplit)],
+        ['query'],
+      ),
+    'getMyJobs' : IDL.Func([], [IDL.Vec(Job)], ['query']),
+    'getMyNotifications' : IDL.Func([], [IDL.Vec(Notification)], ['query']),
     'getMyOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
+    'getMySupportTickets' : IDL.Func([], [IDL.Vec(SupportTicket)], ['query']),
+    'getMyWorkforceApplication' : IDL.Func(
+        [],
+        [IDL.Opt(WorkforceApplication)],
+        ['query'],
+      ),
+    'getNodesByLevel' : IDL.Func(
+        [IDL.Text],
+        [IDL.Vec(HierarchyNode)],
+        ['query'],
+      ),
+    'getPaymentSplits' : IDL.Func([], [IDL.Vec(PaymentSplit)], ['query']),
     'getSparePartsByCategory' : IDL.Func(
         [IDL.Text],
         [IDL.Vec(SparePart)],
         ['query'],
       ),
     'getStats' : IDL.Func([], [Stats], ['query']),
+    'getStudentsByCollege' : IDL.Func([IDL.Nat], [IDL.Vec(Student)], ['query']),
     'getTechniciansBySpecialty' : IDL.Func(
         [IDL.Text],
         [IDL.Vec(Technician)],
         ['query'],
       ),
     'getTrackingInfo' : IDL.Func([], [TrackingInfo], ['query']),
+    'getUnreadCount' : IDL.Func([], [IDL.Nat], ['query']),
     'getUserProfile' : IDL.Func(
         [IDL.Principal],
         [IDL.Opt(UserProfile)],
         ['query'],
       ),
+    'getWorkerJobs' : IDL.Func([IDL.Nat], [IDL.Vec(Job)], ['query']),
     'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
+    'markAllNotificationsRead' : IDL.Func([], [], []),
+    'markNotificationRead' : IDL.Func([IDL.Nat], [], []),
     'placeOrder' : IDL.Func([IDL.Nat, IDL.Nat], [], []),
+    'resolveSupportTicket' : IDL.Func([IDL.Nat, IDL.Text], [], []),
     'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
     'updateFranchiseStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'updateJobStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'updateMoUStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
     'updateOrderStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'updateStudentStage' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'updateWorkerAvailability' : IDL.Func([IDL.Nat, IDL.Bool], [], []),
+    'updateWorkerEarnings' : IDL.Func([IDL.Nat, IDL.Nat], [], []),
+    'updateWorkforceApplicationStatus' : IDL.Func([IDL.Nat, IDL.Text], [], []),
+    'verifyAndCompleteJob' : IDL.Func([IDL.Nat], [], []),
     'verifyPayment' : IDL.Func([IDL.Text], [PaymentStatus], ['query']),
   });
 };

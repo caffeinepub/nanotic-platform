@@ -1,11 +1,16 @@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  Briefcase,
+  CheckCircle2,
+  Clock,
   IndianRupee,
   Package,
   ShoppingCart,
   TrendingUp,
   Users,
+  Wallet,
+  Wrench,
   Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -13,6 +18,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -94,10 +102,11 @@ export default function DashboardSection({
     ? `${principalStr.slice(0, 8)}...${principalStr.slice(-5)}`
     : null;
 
+  const s = stats ?? null;
   const statItems = [
     {
       label: "Total Users",
-      value: stats ? String(stats.totalUsers) : "—",
+      value: s ? String(s.totalUsers) : "—",
       icon: Users,
       color: "text-primary",
       bg: "bg-primary/10",
@@ -105,7 +114,7 @@ export default function DashboardSection({
     },
     {
       label: "Total Orders",
-      value: stats ? String(stats.totalOrders) : "—",
+      value: s ? String(s.totalOrders) : "—",
       icon: ShoppingCart,
       color: "text-emerald-400",
       bg: "bg-emerald-400/10",
@@ -113,14 +122,61 @@ export default function DashboardSection({
     },
     {
       label: "Total Revenue",
-      value: stats
-        ? `₹${Number(stats.totalRevenue).toLocaleString("en-IN")}`
-        : "—",
+      value: s ? `₹${Number(s.totalRevenue).toLocaleString("en-IN")}` : "—",
       icon: IndianRupee,
       color: "text-amber-400",
       bg: "bg-amber-400/10",
       border: "border-amber-400/20",
     },
+    {
+      label: "Total Workers",
+      value: s ? String(s.totalWorkers) : "—",
+      icon: Wrench,
+      color: "text-cyan-400",
+      bg: "bg-cyan-400/10",
+      border: "border-cyan-400/20",
+    },
+    {
+      label: "Total Jobs",
+      value: s ? String(s.totalJobs) : "—",
+      icon: Briefcase,
+      color: "text-purple-400",
+      bg: "bg-purple-400/10",
+      border: "border-purple-400/20",
+    },
+    {
+      label: "Completed Jobs",
+      value: s ? String(s.completedJobs) : "—",
+      icon: CheckCircle2,
+      color: "text-teal-400",
+      bg: "bg-teal-400/10",
+      border: "border-teal-400/20",
+    },
+    {
+      label: "Pending Jobs",
+      value: s ? String(s.pendingJobs) : "—",
+      icon: Clock,
+      color: "text-orange-400",
+      bg: "bg-orange-400/10",
+      border: "border-orange-400/20",
+    },
+    {
+      label: "Payment Released",
+      value: s
+        ? `₹${Number(s.totalPaymentReleased).toLocaleString("en-IN")}`
+        : "—",
+      icon: Wallet,
+      color: "text-pink-400",
+      bg: "bg-pink-400/10",
+      border: "border-pink-400/20",
+    },
+  ];
+
+  // Payment split donut data
+  const splitData = [
+    { name: "Worker (70%)", value: 70, color: "oklch(0.75 0.15 195)" },
+    { name: "Franchise (20%)", value: 20, color: "oklch(0.75 0.18 150)" },
+    { name: "Company (10%)", value: 10, color: "oklch(0.75 0.12 80)" },
   ];
 
   return (
@@ -188,7 +244,7 @@ export default function DashboardSection({
             variants={container}
             initial="hidden"
             animate="show"
-            className="grid sm:grid-cols-3 gap-4"
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
           >
             {statItems.map((stat) => {
               const Icon = stat.icon;
@@ -223,7 +279,7 @@ export default function DashboardSection({
           </motion.div>
 
           {/* Charts */}
-          <div className="grid md:grid-cols-2 gap-4 mt-4">
+          <div className="grid md:grid-cols-3 gap-4 mt-4">
             {/* Orders Chart */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -313,6 +369,64 @@ export default function DashboardSection({
                   />
                 </BarChart>
               </ResponsiveContainer>
+            </motion.div>
+
+            {/* Payment Split Donut */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="rounded-xl border border-border bg-card p-5"
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <Wallet className="w-3.5 h-3.5 text-pink-400" />
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Payment Split
+                </p>
+              </div>
+              <ResponsiveContainer width="100%" height={120}>
+                <PieChart>
+                  <Pie
+                    data={splitData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={35}
+                    outerRadius={55}
+                    dataKey="value"
+                    paddingAngle={3}
+                  >
+                    {splitData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value: number, name: string) => [
+                      `${value}%`,
+                      name,
+                    ]}
+                    contentStyle={{
+                      background: "oklch(0.12 0.02 240)",
+                      border: "1px solid oklch(0.22 0.015 240)",
+                      borderRadius: "8px",
+                      fontSize: "11px",
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="space-y-1 mt-2">
+                {splitData.map((d) => (
+                  <div
+                    key={d.name}
+                    className="flex items-center gap-2 text-[11px]"
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full flex-shrink-0"
+                      style={{ background: d.color }}
+                    />
+                    <span className="text-muted-foreground">{d.name}</span>
+                  </div>
+                ))}
+              </div>
             </motion.div>
           </div>
         </div>
